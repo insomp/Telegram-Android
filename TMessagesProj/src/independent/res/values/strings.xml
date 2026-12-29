@@ -1,0 +1,10 @@
+<resources>
+    <string name="invalid_configuration">Invalid server configuration. Contact the service administrator.</string>
+    <string name="session_expired">Your session expired. Sign in again on this device.</string>
+    <string name="startup_slow">Still starting. Check Android System WebView and restart Pair Chat.</string>
+    <string name="retry">%1$s Tap to retry.</string>
+    <string name="sending">Sending…</string>
+    <string name="sent">Sent · Updating conversation…</string>
+    <string name="preparing">Preparing photo…</string>
+    <string name="new_messages">New messages · Tap to jump to the latest</string>
+</resources>

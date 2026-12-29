@@ -910,7 +910,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             drawerLayoutContainer.removeViewAt(i);
         }
         if (AndroidUtilities.isTablet()) {
-            getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            org.telegram.ui.ActionBar.LaunchWindow.resizeForKeyboard(getWindow());
 
             launchLayout = new RelativeLayout(this) {
                 private Insets insets = Insets.NONE;

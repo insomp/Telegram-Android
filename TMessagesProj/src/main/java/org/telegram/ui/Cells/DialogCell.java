@@ -1286,11 +1286,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
 
     // BADGE_SIZE = BADGE_TEXT_PADDING * 2 + BADGE_TEXT_MIN_WIDTH;
-    private static final float BADGE_SIZE = 20.666f;
-    private static final float BADGE_TEXT_PADDING = 6.333f;
-    private static final float BADGE_TEXT_MIN_WIDTH = 8f;
-    private static final float BADGE_GAP = 25 - BADGE_TEXT_MIN_WIDTH;
-    private static final float BADGE_MARGIN = 15.666f;
+    private static final float BADGE_SIZE = DialogRowLayout.BADGE_SIZE;
+    private static final float BADGE_TEXT_PADDING = DialogRowLayout.BADGE_TEXT_PADDING;
+    private static final float BADGE_TEXT_MIN_WIDTH = DialogRowLayout.BADGE_TEXT_MIN_WIDTH;
+    private static final float BADGE_GAP = DialogRowLayout.BADGE_GAP;
+    private static final float BADGE_MARGIN = DialogRowLayout.BADGE_MARGIN;
 
 
     private static final float BADGE_DRAWABLE_SIZE = 16;
@@ -2573,12 +2573,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
         } else if (countString != null || mentionString != null || drawReactionMention || drawPollVotesMention) {
             if (countString != null) {
-                countWidth = Math.max(dp(BADGE_TEXT_MIN_WIDTH), (int) Math.ceil(Theme.dialogs_countTextPaint2.measureText(countString)));
-                countLayout = new StaticLayout(countString, Theme.dialogs_countTextPaint2, countWidth, Layout.Alignment.ALIGN_CENTER, 1.0f, 0.0f, false);
+                countWidth = DialogRowLayout.countWidth(Theme.dialogs_countTextPaint2, countString);
+                countLayout = DialogRowLayout.counter(countString, Theme.dialogs_countTextPaint2, countWidth);
                 int w = countWidth + dp(BADGE_GAP);
                 messageWidth -= w;
                 if (!LocaleController.isRTL) {
-                    countLeft = getMeasuredWidth() - dp(BADGE_MARGIN) - (countWidth + dp(BADGE_TEXT_PADDING * 2));
+                    countLeft = DialogRowLayout.countLeft(getMeasuredWidth(), countWidth);
                 } else {
                     countLeft = dp(BADGE_MARGIN);
                     messageLeft += w;
@@ -5409,7 +5409,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         canvas.drawPath(counterPath, counterPaintOutline);
                     }
                 } else {
-                    canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);
+                    DialogRowLayout.drawBadge(canvas, rect, paint);
                     if (outline) {
                         canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), counterPaintOutline);
                     }
@@ -5461,7 +5461,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         canvas.drawPath(counterPath, counterPaintOutline);
                     }
                 } else {
-                    canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);
+                    DialogRowLayout.drawBadge(canvas, rect, paint);
                     if (outline) {
                         canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), counterPaintOutline);
                     }

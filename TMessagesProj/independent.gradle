@@ -1,0 +1,102 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+// Independent build of TMessagesProj. Explicit source boundaries keep Telegram
+// account services, push providers, native libraries and MTProto out of this APK.
+def generated = layout.buildDirectory.dir('generated/independent')
+def sharedSources = tasks.register('selectSharedSources', Sync) {
+    from('src/main/java/org/telegram') {
+        include 'messenger/ClientApplication.java'
+        include 'ui/ActionBar/BackDrawable.java', 'ui/ActionBar/LaunchWindow.java'
+        include 'ui/ActionBar/MessageBubblePath.java', 'ui/Cells/DialogRowLayout.java'
+        include 'ui/Components/ChatListStyle.java', 'ui/Components/ComposerButton.java'
+        include 'ui/Components/ConversationTabs.java', 'ui/Components/CubicBezierInterpolator.java'
+        include 'ui/Components/RadialProgressBase.java'
+    }
+    into(generated.map { it.dir('java/org/telegram') })
+}
+
+def sharedImages = tasks.register('selectTelegramArtwork', Sync) {
+    from('src/main/res') {
+        include 'drawable/send_plane_24.xml'
+        ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi'].each { density ->
+            ['ic_ab_other', 'msg_add', 'msg_channel', 'msg_check_s', 'msg_close',
+             'msg_contacts', 'msg_copy', 'msg_delete', 'msg_discuss', 'msg_edit',
+             'msg_fave', 'msg_gallery', 'msg_groups', 'msg_info', 'msg_leave',
+             'msg_link', 'msg_mute', 'msg_notifications', 'msg_retry', 'msg_saved',
+             'msg_search', 'msg_secret', 'msg_settings', 'msg_share', 'msg_unmute'].each { name ->
+                include "drawable-$density/$name.*"
+            }
+        }
+    }
+    into(generated.map { it.dir('res') })
+}
+
+// Optional public deployment input lives outside version control. Only the
+// certificate and endpoint belong in this JSON, never a credential or key.
+def deployment = providers.gradleProperty('independentDeployment')
+        .map { file(it) }.orElse(file('local/deployment.json'))
+def runtime = tasks.register('prepareProtocolAssets', Sync) {
+    from('src/independent/web') {
+        include 'engine.js', 'index.html', 'keys.js', 'direct.js', 'sodium.js',
+                'SODIUM-LICENSE.txt', 'WRAPPERS-LICENSE.txt'
+    }
+    from('../LICENSE')
+    from('INDEPENDENT.md')
+    from(deployment) { rename { 'deployment.json' } }
+    into(generated.map { it.dir('assets') })
+    doFirst {
+        File config = deployment.get()
+        if (!config.exists() && providers.gradleProperty('independentDeployment').isPresent())
+            throw new GradleException('Missing deployment input')
+        if (config.exists()) {
+            if (!config.isFile() || config.length() > 32768)
+                throw new GradleException('Expected a small public JSON file')
+            def endpoint = new groovy.json.JsonSlurper().parse(config, 'UTF-8')
+            if (!(endpoint instanceof Map) || endpoint.keySet() != ['host', 'port', 'certificate'].toSet()
+                    || !(endpoint.host instanceof String) || !(endpoint.host ==~ /[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}/)
+                    || !(endpoint.port instanceof Integer) || endpoint.port < 1 || endpoint.port > 65535
+                    || !(endpoint.certificate instanceof String) || endpoint.certificate.length() > 16384
+                    || !(endpoint.certificate.trim() ==~ /-----BEGIN CERTIFICATE-----[A-Za-z0-9+\/=\r\n]+-----END CERTIFICATE-----/)) {
+                throw new GradleException('Expected one host, port and public server certificate')
+            }
+        }
+    }
+}
+
+android {
+    namespace 'org.independent.chat'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.independent.chat'
+        minSdk 29
+        targetSdk 35
+        versionCode 8
+        versionName '0.5.1'
+    }
+    sourceSets.main {
+        setRoot('src/independent')
+        manifest.srcFile 'src/independent/AndroidManifest.xml'
+        java.srcDirs = ['src/independent/java', generated.map { it.dir('java') }]
+        res.srcDirs = ['src/independent/res', generated.map { it.dir('res') }]
+        assets.srcDirs = [generated.map { it.dir('assets') }]
+        jni.srcDirs = []
+        jniLibs.srcDirs = []
+        aidl.srcDirs = []
+        resources.srcDirs = []
+    }
+    sourceSets.test.setRoot('src/independentTest')
+    sourceSets.androidTest.setRoot('src/independentAndroidTest')
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        buildConfig false
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(sharedSources, sharedImages, runtime)
+}

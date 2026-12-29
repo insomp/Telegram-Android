@@ -16,13 +16,11 @@ import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.view.animation.DecelerateInterpolator;
 
-import androidx.annotation.NonNull;
-import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.Utilities;
 
 public class BackDrawable extends Drawable {
+    private final android.animation.ArgbEvaluator evaluator = new android.animation.ArgbEvaluator();
 
     private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint prevPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -99,7 +97,7 @@ public class BackDrawable extends Drawable {
     }
 
     @Override
-    public void draw(@NonNull Canvas canvas) {
+    public void draw(Canvas canvas) {
         if (currentRotation != finalRotation) {
             if (lastFrameTime != 0) {
                 long dt = System.currentTimeMillis() - lastFrameTime;
@@ -119,7 +117,7 @@ public class BackDrawable extends Drawable {
             invalidateSelf();
         }
 
-        paint.setColor(ColorUtils.blendARGB(color, rotatedColor, currentRotation));
+        paint.setColor((int) evaluator.evaluate(currentRotation, color, rotatedColor));
 
         canvas.save();
         canvas.translate(getIntrinsicWidth() / 2f, getIntrinsicHeight() / 2f);

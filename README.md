@@ -1,3 +1,7 @@
+## Independent Chat branch
+
+To build the independent Android client, open **TMessagesProj** in Android Studio and follow the [independent target and service setup](TMessagesProj/INDEPENDENT.md). This target uses the shared Telegram rendering components and a separate private-service protocol. The original root build and its instructions below target Telegram.
+
 ## Telegram messenger for Android
 
 [Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.

@@ -4,7 +4,7 @@ import android.graphics.PointF;
 import android.view.animation.Interpolator;
 import android.view.animation.PathInterpolator;
 
-import androidx.core.graphics.PathParser;
+import android.graphics.Path;
 
 public class CubicBezierInterpolator implements Interpolator {
 
@@ -15,7 +15,14 @@ public class CubicBezierInterpolator implements Interpolator {
     public static final CubicBezierInterpolator EASE_BOTH = new CubicBezierInterpolator(.42, 0, .58, 1);
     public static final CubicBezierInterpolator EASE_OUT_BACK = new CubicBezierInterpolator(.34, 1.56, .64, 1);
 
-    public static final Interpolator Emphasized = new PathInterpolator(PathParser.createPathFromPathData("M 0,0 C 0.05, 0, 0.133333, 0.06, 0.166666, 0.4 C 0.208333, 0.82, 0.25, 1, 1, 1"));
+    public static final Interpolator Emphasized = new PathInterpolator(emphasizedPath());
+    private static Path emphasizedPath() {
+        Path path = new Path();
+        path.moveTo(0, 0);
+        path.cubicTo(.05f, 0, .133333f, .06f, .166666f, .4f);
+        path.cubicTo(.208333f, .82f, .25f, 1, 1, 1);
+        return path;
+    }
     public static final Interpolator EmphasizedDecelerate = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
     public static final Interpolator EmphasizedAccelerate = new PathInterpolator(0.3f, 0f, 0.8f, 0.15f);
 

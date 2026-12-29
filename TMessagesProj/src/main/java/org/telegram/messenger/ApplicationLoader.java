@@ -50,14 +50,11 @@ import org.telegram.ui.LauncherIconController;
 import java.io.File;
 import java.util.Locale;
 
-public class ApplicationLoader extends Application {
+public class ApplicationLoader extends ClientApplication {
 
     public static ApplicationLoader applicationLoaderInstance;
 
-    @SuppressLint("StaticFieldLeak")
-    public static volatile Context applicationContext;
     public static volatile NetworkInfo currentNetworkInfo;
-    public static volatile Handler applicationHandler;
 
     private static ConnectivityManager connectivityManager;
     private static volatile boolean applicationInited = false;
@@ -292,12 +289,6 @@ public class ApplicationLoader extends Application {
     @Override
     public void onCreate() {
         applicationLoaderInstance = this;
-        try {
-            applicationContext = getApplicationContext();
-        } catch (Throwable ignore) {
-
-        }
-
         super.onCreate();
 
         // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
@@ -373,7 +364,7 @@ public class ApplicationLoader extends Application {
             FileLog.d("load libs time = " + (SystemClock.elapsedRealtime() - startTime));
         }
 
-        applicationHandler = new Handler(applicationContext.getMainLooper());
+        initializeMainQueue();
 
         AndroidUtilities.runOnUIThread(ApplicationLoader::startPushService);
 

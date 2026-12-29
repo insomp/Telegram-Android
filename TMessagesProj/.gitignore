@@ -1,0 +1,16 @@
+local/
+**/deployment.json
+*.apk
+*.aab
+*.jks
+*.keystore
+*.key
+*.pem
+*.p12
+*.pfx
+*.local
+local.properties
+.gradle/
+.idea/
+build/
+*.hprof
