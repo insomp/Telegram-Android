@@ -62,6 +62,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.RichMessageLayout;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.XiaomiUtilities;
@@ -867,7 +868,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
                     newEntity.length = entity.length;
                     received.entities.set(i, newEntity);
                 } else if (
-                    entity.url.startsWith("https://t.me/") &&
+                    entity.url.startsWith("https://" + SparkNetwork.DOMAIN + "/") &&
                     text.startsWith("@") &&
                     TextUtils.equals(text.substring(1), entity.url.substring(13))
                 ) {

@@ -517,7 +517,7 @@ public class ContactAddActivity extends BaseFragment implements NotificationCent
         });
         frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
 
-        if (addContact && needAddException) {
+        if (addContact && needAddException && !TextUtils.isEmpty(getPhone())) {
             checkShare = true;
         }
         listView.adapter.update(false);
@@ -536,7 +536,7 @@ public class ContactAddActivity extends BaseFragment implements NotificationCent
         items.add(UItem.asCustom(lastNameField));
 
         if (TextUtils.isEmpty(getPhone())) {
-            items.add(UItem.asShadow(AndroidUtilities.replaceCharSequence("%1$s", AndroidUtilities.replaceTags(getString(R.string.MobileHiddenExceptionInfo)), UserObject.getFirstName(user))));
+            items.add(UItem.asShadow(null));
         } else {
             if (needAddException) {
                 items.add(UItem.asShadow(AndroidUtilities.replaceTags(formatString("MobileVisibleInfo", R.string.MobileVisibleInfo, UserObject.getFirstName(user)))));
@@ -545,7 +545,7 @@ public class ContactAddActivity extends BaseFragment implements NotificationCent
             }
         }
 
-        if (addContact && needAddException) {
+        if (addContact && needAddException && !TextUtils.isEmpty(getPhone())) {
             items.add(UItem.asCheck(2, getString(R.string.AddContactShareNumber)).setChecked(checkShare));
             items.add(UItem.asShadow(formatString(R.string.AddContactShareNumberInfo, UserObject.getFirstName(user))));
         }
@@ -706,7 +706,8 @@ public class ContactAddActivity extends BaseFragment implements NotificationCent
             return;
         }
         if (TextUtils.isEmpty(getPhone())) {
-            nameTextView.setText(getString(R.string.MobileHidden));
+            final String username = UserObject.getPublicUsername(user);
+            nameTextView.setText(username == null ? "" : "@" + username);
         } else {
             nameTextView.setText(PhoneFormat.getInstance().format("+" + getPhone()));
         }

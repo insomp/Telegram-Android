@@ -43,6 +43,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
@@ -161,7 +162,7 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
         final String scheme = data.getScheme();
         if (scheme.equals("http") || scheme.equals("https")) {
             final String host = data.getHost() == null ? "" : data.getHost().toLowerCase();
-            if (host.equals("telegram.me") || host.equals("t.me") || host.equals("telegram.dog")) {
+            if (SparkNetwork.isLinkHost(host)) {
                 final String path = data.getPath();
                 if (path != null && path.startsWith("/premium_multigift")) {
                     open();

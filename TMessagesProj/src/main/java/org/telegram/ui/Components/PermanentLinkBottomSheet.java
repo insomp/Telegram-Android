@@ -22,6 +22,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
@@ -128,7 +129,7 @@ public class PermanentLinkBottomSheet extends BottomSheet {
 
         TLRPC.Chat chat = MessagesController.getInstance(UserConfig.selectedAccount).getChat(chatId);
         if (chat != null && ChatObject.isPublic(chat)) {
-            linkActionView.setLink("https://t.me/" + ChatObject.getPublicUsername(chat));
+            linkActionView.setLink("https://" + SparkNetwork.DOMAIN + "/" + ChatObject.getPublicUsername(chat));
             manage.setVisibility(View.GONE);
         } else if (info != null && info.exported_invite != null) {
             linkActionView.setLink(info.exported_invite.link);

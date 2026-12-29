@@ -8,6 +8,7 @@ import android.util.Base64;
 import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.SparkNetwork;
 
 import java.io.UnsupportedEncodingException;
 import java.net.IDN;
@@ -103,14 +104,14 @@ public final class ProxySettings {
         StringBuilder url;
         switch (type) {
             case MTPROTO:
-                url = new StringBuilder("https://t.me/proxy?");
+                url = new StringBuilder("https://" + SparkNetwork.DOMAIN + "/proxy?");
                 break;
             case WEB:
-                url = new StringBuilder("https://t.me/webproxy?");
+                url = new StringBuilder("https://" + SparkNetwork.DOMAIN + "/webproxy?");
                 break;
             case SOCKS5:
             default:
-                url = new StringBuilder("https://t.me/socks?");
+                url = new StringBuilder("https://" + SparkNetwork.DOMAIN + "/socks?");
                 break;
         }
 
@@ -235,7 +236,7 @@ public final class ProxySettings {
                 }
 
                 host = host.toLowerCase();
-                if (!host.equals("telegram.me") && !host.equals("t.me") && !host.equals("telegram.dog")) {
+                if (!SparkNetwork.isLinkHost(host)) {
                     return null;
                 }
 

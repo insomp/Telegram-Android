@@ -66,6 +66,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.RichMessageLayout;
 import org.telegram.messenger.SendMessagesHelper;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
@@ -226,7 +227,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
                             .show();
                     })
                     .add(R.drawable.msg_share, getString(R.string.AIEditorShareStyle), () -> {
-                        final String link = "https://t.me/addstyle/" + tone.slug;
+                        final String link = "https://" + SparkNetwork.DOMAIN + "/addstyle/" + tone.slug;
                         new ShareAlert(context, null, link, false, link, false, resourcesProvider) {
                             @Override
                             protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {

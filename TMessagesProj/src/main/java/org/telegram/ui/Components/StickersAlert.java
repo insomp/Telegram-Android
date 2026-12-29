@@ -72,6 +72,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
@@ -1666,7 +1667,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
         ThemeBind.textColor(textView, Theme.key_dialogTextHint, resourcesProvider);
         textView.setMaxLines(1);
         textView.setLines(1);
-        textView.setText("t.me/addstickers/");
+        textView.setText(SparkNetwork.DOMAIN + "/addstickers/");
         textView.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         textView.setGravity(Gravity.LEFT | Gravity.TOP);
         textView.setSingleLine(true);

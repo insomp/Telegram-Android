@@ -20,6 +20,7 @@ import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -68,8 +69,8 @@ public class LinkCell extends FrameLayout {
 
     public void setSlug(String slug) {
         this.slug = slug;
-        this.link = "https://t.me/giftcode/" + slug;
-        linkView.setText("t.me/giftcode/" + slug);
+        this.link = "https://" + SparkNetwork.DOMAIN + "/giftcode/" + slug;
+        linkView.setText(SparkNetwork.DOMAIN + "/giftcode/" + slug);
     }
 
     public void hideSlug(Runnable onHiddenLinkClicked) {
@@ -77,7 +78,7 @@ public class LinkCell extends FrameLayout {
         linkView.setPadding(AndroidUtilities.dp(18), AndroidUtilities.dp(14), AndroidUtilities.dp(14), AndroidUtilities.dp(18));
         TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
         run.flags |= TextStyleSpan.FLAG_STYLE_SPOILER;
-        SpannableStringBuilder builder = new SpannableStringBuilder("t.me/giftcode/" + slug);
+        SpannableStringBuilder builder = new SpannableStringBuilder(SparkNetwork.DOMAIN + "/giftcode/" + slug);
         if (slug == null) {
             String stub = "1234567891011123654897566536223";
             builder.append(stub);

@@ -50,6 +50,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLObject;
@@ -841,7 +842,7 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
                     linkActionView.setCanEdit(adminId == getAccountInstance().getUserConfig().clientUserId);
                     if (isPublic && adminId == getAccountInstance().getUserConfig().clientUserId) {
                         if (info != null) {
-                            linkActionView.setLink("https://t.me/" + ChatObject.getPublicUsername(currentChat));
+                            linkActionView.setLink("https://" + SparkNetwork.DOMAIN + "/" + ChatObject.getPublicUsername(currentChat));
                             linkActionView.setUsers(0, null);
                             linkActionView.hideRevokeOption(true);
                         }
@@ -1366,10 +1367,10 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
                 SpannableStringBuilder builder = new SpannableStringBuilder(invite.title);
                 Emoji.replaceEmoji(builder, titleView.getPaint().getFontMetricsInt(), false);
                 titleView.setText(builder);
-            } else if (invite.link.startsWith("https://t.me/+")) {
-                titleView.setText(MessagesController.getInstance(currentAccount).linkPrefix + "/" + invite.link.substring("https://t.me/+".length()));
-            } else if (invite.link.startsWith("https://t.me/joinchat/")) {
-                titleView.setText(invite.link.substring("https://t.me/joinchat/".length()));
+            } else if (invite.link.startsWith("https://" + SparkNetwork.DOMAIN + "/+")) {
+                titleView.setText(MessagesController.getInstance(currentAccount).linkPrefix + "/" + invite.link.substring(("https://" + SparkNetwork.DOMAIN + "/+").length()));
+            } else if (invite.link.startsWith("https://" + SparkNetwork.DOMAIN + "/joinchat/")) {
+                titleView.setText(invite.link.substring(("https://" + SparkNetwork.DOMAIN + "/joinchat/").length()));
             } else if (invite.link.startsWith("https://")) {
                 titleView.setText(invite.link.substring("https://".length()));
             } else {

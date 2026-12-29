@@ -45,6 +45,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stars;
@@ -314,7 +315,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
         infoCell2.setText(AndroidUtilities.replaceSingleTag(
                 getString(R.string.ReactionCreateOwnPack),
                 Theme.key_chat_messageLinkIn, 0,
-                () -> Browser.openUrl(getContext(), "https://t.me/stickers"),
+                () -> Browser.openUrl(getContext(), "https://" + SparkNetwork.DOMAIN + "/stickers"),
                 getResourceProvider()
         ));
         addReactionSettingsView(infoCell2, true);

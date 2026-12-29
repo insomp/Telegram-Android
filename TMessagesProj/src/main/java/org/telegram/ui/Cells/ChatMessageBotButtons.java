@@ -26,6 +26,7 @@ import org.telegram.messenger.Emoji;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
 import org.telegram.tgnet.TLRPC;
@@ -209,7 +210,7 @@ class ChatMessageBotButtons {
                             final Uri uri = Uri.parse(buttonTypeUrl.url);
                             final String host = uri.getHost().toLowerCase();
                             botButton.isInviteButton = (uri.getQueryParameter("startgroup") != null && (
-                                    ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) && ("t.me".equals(host) || "telegram.me".equals(host) || "telegram.dog".equals(host)) ||
+                                    ("http".equals(uri.getScheme()) || "https".equals(uri.getScheme())) && (SparkNetwork.isLinkHost(host)) ||
                                             "tg".equals(uri.getScheme()) && (buttonTypeUrl.url.startsWith("tg:resolve") || buttonTypeUrl.url.startsWith("tg://resolve"))
                             ));
                         } catch (Exception ignore) {

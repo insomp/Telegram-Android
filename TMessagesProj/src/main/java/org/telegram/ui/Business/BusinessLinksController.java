@@ -12,6 +12,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.NativeByteBuffer;
@@ -308,7 +309,7 @@ public class BusinessLinksController {
             TL_account.TL_businessChatLink chatLink = links.get(i);
             if (TextUtils.equals(chatLink.link, slug) ||
                     TextUtils.equals(chatLink.link, "https://" + slug) ||
-                    TextUtils.equals(chatLink.link, "https://t.me/m/" + slug) ||
+                    TextUtils.equals(chatLink.link, "https://" + SparkNetwork.DOMAIN + "/m/" + slug) ||
                     TextUtils.equals(chatLink.link, "tg://message?slug=" + slug)) {
                 return chatLink;
             }

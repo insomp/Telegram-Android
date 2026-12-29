@@ -136,6 +136,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.SharedPrefsHelper;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.TopicsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
@@ -270,7 +271,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     // only our own call notifications know it, so other apps can't answer calls via the exported activity
     public final static String VOIP_ANSWER_TOKEN = UUID.randomUUID().toString();
     public final static String EXTRA_FORCE_REQUEST = "force_request";
-    public final static Pattern PREFIX_T_ME_PATTERN = Pattern.compile("^(?:http(?:s|)://|)([A-z0-9-]+?)\\.t\\.me");
+    // Telegram also has links of the form name.t.me. This network has none, so that this never matches.
+    public final static Pattern PREFIX_T_ME_PATTERN = Pattern.compile("(?!)()");
 
     public static boolean isActive;
     private static int activeInstanceCount;
@@ -1119,10 +1121,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     private BaseFragment getClientNotActivatedFragment() {
-        if (LoginActivity.loadCurrentState(false, currentAccount).getInt("currentViewNum", 0) != 0) {
-            return new LoginActivity();
-        }
-        return new IntroActivity();
+        return new SparkLoginActivity();
     }
 
     public FireworksOverlay getFireworksOverlay() {
@@ -1291,7 +1290,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 layersActionBarLayout.rebuildLogout();
                 rightActionBarLayout.rebuildLogout();
             }
-            presentFragment(new IntroActivity().setOnLogout());
+            presentFragment(new SparkLoginActivity());
         }
     }
 
@@ -2015,9 +2014,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     String host = data.getHost().toLowerCase();
                                     Matcher prefixMatcher = PREFIX_T_ME_PATTERN.matcher(host);
                                     boolean isPrefix = prefixMatcher.find();
-                                    if (host.equals("telegram.me") || host.equals("t.me") || host.equals("telegram.dog") || isPrefix) {
+                                    if (SparkNetwork.isLinkHost(host) || isPrefix) {
                                         if (isPrefix) {
-                                            data = Uri.parse("https://t.me/" + prefixMatcher.group(1) + (TextUtils.isEmpty(data.getPath()) ? "" : data.getPath()) + (TextUtils.isEmpty(data.getQuery()) ? "" : "?" + data.getQuery()));
+                                            data = Uri.parse("https://" + SparkNetwork.DOMAIN + "/" + prefixMatcher.group(1) + (TextUtils.isEmpty(data.getPath()) ? "" : data.getPath()) + (TextUtils.isEmpty(data.getQuery()) ? "" : "?" + data.getQuery()));
                                         }
                                         String path = data.getPath();
                                         if (path != null && path.length() > 1) {
@@ -5035,11 +5034,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 if (lastFragment instanceof ChatActivity) {
                                     ((ChatActivity) lastFragment).shakeContent();
                                 }
-                                if (AndroidUtilities.isNumeric(username)) {
-                                    BulletinFactory.of(lastFragment).createErrorBulletin(LocaleController.getString(R.string.NoPhoneFound)).show();
-                                } else {
-                                    BulletinFactory.of(lastFragment).createErrorBulletin(LocaleController.getString(R.string.NoUsernameFound)).show();
-                                }
+                                BulletinFactory.of(lastFragment).createErrorBulletin(LocaleController.getString(R.string.NoUsernameFound)).show();
                             }
                         } catch (Exception e) {
                             FileLog.e(e);
@@ -8900,7 +8895,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     }
                 }
 
-                if (fragment instanceof LoginActivity && account == -1) {
+                if (fragment instanceof SparkLoginActivity && account == -1) {
                     backgroundTablet.setVisibility(View.VISIBLE);
                     shadowTablet.setBackgroundColor(0x00000000);
                 } else {
@@ -8973,7 +8968,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     }
                 }
 
-                if (fragment instanceof LoginActivity && account == -1) {
+                if (fragment instanceof SparkLoginActivity && account == -1) {
                     backgroundTablet.setVisibility(View.VISIBLE);
                     shadowTablet.setBackgroundColor(0x00000000);
                 } else {

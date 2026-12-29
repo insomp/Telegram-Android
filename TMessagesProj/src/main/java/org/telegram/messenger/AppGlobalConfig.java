@@ -242,7 +242,7 @@ public class AppGlobalConfig {
     public final ConfigString premiumInvoiceSlug = ConfigString.builder().name("premium_invoice_slug").storageKey("premiumInvoiceSlug").build(registry);
     public final ConfigBoolean filtersEnabled = ConfigBoolean.builder().name("dialog_filters_enabled").storageKey("filtersEnabled").build(registry);
     public final ConfigString youtubePipType = ConfigString.builder().name("youtube_pip").storageKey("youtubePipType").defaultValue("disabled").build(registry);
-    public final ConfigBoolean qrLoginCamera = ConfigBoolean.builder().name("qr_login_camera").storageKey("qrLoginCamera").defaultValue(true).build(registry);
+    public final ConfigBoolean qrLoginCamera = ConfigBoolean.builder().name("qr_login_camera").storageKey("qrLoginCamera").defaultValue(false).build(registry);
     public final ConfigBoolean saveGifsWithStickers = ConfigBoolean.builder().name("save_gifs_with_stickers").storageKey("saveGifsWithStickers").build(registry);
     public final ConfigBoolean autoarchiveAvailable = ConfigBoolean.builder().name("autoarchive_setting_available").storageKey("autoarchiveAvailable").build(registry);
     public final ConfigInt groupCallVideoMaxParticipants = ConfigInt.builder().name("groupcall_video_participants_max").storageKey("groipCallVideoMaxParticipants").defaultValue(30).build(registry);
@@ -327,7 +327,7 @@ public class AppGlobalConfig {
     public final ConfigInt introDescriptionLengthLimit = ConfigInt.builder().name("intro_description_length_limit").storageKey("introDescriptionLengthLimit").defaultValue(72).build(registry);
     public final ConfigInt businessChatLinksLimit = ConfigInt.builder().name("business_chat_links_limit").storageKey("businessChatLinksLimit").defaultValue(100).build(registry);
     public final ConfigBoolean newNoncontactPeersRequirePremiumWithoutOwnpremium = ConfigBoolean.builder().name("new_noncontact_peers_require_premium_without_ownpremium").storageKey("newNoncontactPeersRequirePremiumWithoutOwnpremium").build(registry);
-    public final ConfigString premiumManageSubscriptionUrl = ConfigString.builder().name("premium_manage_subscription_url").storageKey("premiumManageSubscriptionUrl").defaultValue(ApplicationLoader.isStandaloneBuild() ? "https://t.me/premiumbot?start=status" : "https://play.google.com/store/account/subscriptions?sku=telegram_premium&package=org.telegram.messenger").build(registry);
+    public final ConfigString premiumManageSubscriptionUrl = ConfigString.builder().name("premium_manage_subscription_url").storageKey("premiumManageSubscriptionUrl").defaultValue(ApplicationLoader.isStandaloneBuild() ? "https://" + SparkNetwork.DOMAIN + "/premiumbot?start=status" : "https://play.google.com/store/account/subscriptions?sku=telegram_premium&package=org.telegram.messenger").build(registry);
     public final ConfigInt storiesPinnedToTopCountMax = ConfigInt.builder().name("stories_pinned_to_top_count_max").storageKey("storiesPinnedToTopCountMax").defaultValue(3).build(registry);
     public final ConfigLong starsRevenueWithdrawalMin = ConfigLong.builder().name("stars_revenue_withdrawal_min").storageKey("starsRevenueWithdrawalMin").defaultValue(1000).build(registry);
     public final ConfigLong starsPaidPostAmountMax = ConfigLong.builder().name("stars_paid_post_amount_max").storageKey("starsPaidPostAmountMax").defaultValue(10_000).build(registry);
@@ -367,7 +367,7 @@ public class AppGlobalConfig {
     public final ConfigInt factcheckLengthLimit = ConfigInt.builder().name("factcheck_length_limit").storageKey("factcheckLengthLimit").defaultValue(1024).ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
     public final ConfigLong freezeSinceDate = ConfigLong.builder().name("freeze_since_date").storageKey("freezeSinceDate").ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
     public final ConfigLong freezeUntilDate = ConfigLong.builder().name("freeze_until_date").storageKey("freezeUntilDate").ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
-    public final ConfigString freezeAppealUrl = ConfigString.builder().name("freeze_appeal_url").storageKey("freezeAppealUrl").defaultValue("t.me/spambot").ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
+    public final ConfigString freezeAppealUrl = ConfigString.builder().name("freeze_appeal_url").storageKey("freezeAppealUrl").defaultValue(SparkNetwork.DOMAIN + "/spambot").ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
     public final ConfigBoolean premiumLocked = ConfigBoolean.builder().name("premium_purchase_blocked").storageKey("premiumLocked").build(registry);
     public final ConfigFloat animatedEmojisZoom = ConfigFloat.builder().name("emojies_animated_zoom").storageKey("animatedEmojisZoom").defaultValue(0.625f).build(registry);
 
@@ -400,8 +400,8 @@ public class AppGlobalConfig {
     public final ConfigInt conferenceCallSizeLimit = ConfigInt.builder().name("conference_call_size_limit").storageKey("conferenceCallSizeLimit").defaultValue(() -> isTestBackend() ? 5 : 100).build(registry);
     public final ConfigInt todoItemsMax = ConfigInt.builder().name("todo_items_max").storageKey("todoItemsMax").defaultValue(() -> isTestBackend() ? 10 : 30).build(registry);
 
-    public final ConfigBoolean keepAliveService = ConfigBoolean.builder().name("keep_alive_service").storageKey("keepAliveService").build(registry);
-    public final ConfigBoolean backgroundConnection = ConfigBoolean.builder().name("background_connection").storageKey("backgroundConnection").build(registry);
+    public final ConfigBoolean keepAliveService = ConfigBoolean.builder().name("keep_alive_service").storageKey("keepAliveService").defaultValue(true).build(registry);
+    public final ConfigBoolean backgroundConnection = ConfigBoolean.builder().name("background_connection").storageKey("backgroundConnection").defaultValue(true).build(registry);
     public final ConfigStringSet directPaymentsCurrency = ConfigStringSet.builder().name("premium_playmarket_direct_currency_list").storageKey("directPaymentsCurrency").build(registry);
 
     public final ConfigStringSet authDomains = ConfigStringSet.builder().name("url_auth_domains").storageKey("authDomains").build(registry);

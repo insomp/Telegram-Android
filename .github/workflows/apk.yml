@@ -1,0 +1,79 @@
+# Builds the APK. Start it on the Actions tab ("Build APK", "Run workflow"); the result is attached to the run.
+#
+# Repository variable (Settings > Secrets and variables > Actions > Variables):
+#   SPARK_NETWORK_JSON   what `sparkd key` printed on your server. Not needed when you ran
+#                        Tools/spark/configure_network.py yourself and committed the result.
+# Repository secrets, for an app that you give to other people:
+#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+#                        your own signing key. Without them the APK is signed with the key in this repository, which
+#                        everybody has: good for trying the app, not for publishing it.
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Make room
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Your server
+        env:
+          NETWORK: ${{ vars.SPARK_NETWORK_JSON }}
+        run: |
+          if [ -n "$NETWORK" ]; then
+            printf '%s' "$NETWORK" > "$RUNNER_TEMP/network.json"
+            python3 Tools/spark/configure_network.py "$RUNNER_TEMP/network.json"
+          elif grep -q 'chat.example.org' TMessagesProj/src/main/java/org/telegram/messenger/SparkNetwork.java; then
+            echo "::error::Set the repository variable SPARK_NETWORK_JSON to what 'sparkd key' prints."
+            exit 1
+          fi
+
+      - name: Your signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Signed with the public test key. Do not publish this APK."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > TMessagesProj/config/release.keystore
+          mkdir -p ~/.gradle
+          {
+            echo "RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> ~/.gradle/gradle.properties
+
+      - name: Build
+        run: ./gradlew --no-daemon :TMessagesProj_App:assembleAfatRelease --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: TMessagesProj_App/build/outputs/apk/afat/release/*.apk
+          if-no-files-found: error

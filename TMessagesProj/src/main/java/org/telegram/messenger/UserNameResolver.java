@@ -4,7 +4,6 @@ import android.text.TextUtils;
 import android.util.LruCache;
 
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
@@ -57,19 +56,12 @@ public class UserNameResolver {
         resolvingConsumers.put(username, consumers);
 
 
-        TLObject req;
-        if (AndroidUtilities.isNumeric(username)) {
-            TLRPC.TL_contacts_resolvePhone resolvePhone = new TLRPC.TL_contacts_resolvePhone();
-            resolvePhone.phone = username;
-            req = resolvePhone;
-        } else {
-            TLRPC.TL_contacts_resolveUsername resolveUsername = new TLRPC.TL_contacts_resolveUsername();
-            resolveUsername.username = username;
-            if (!TextUtils.isEmpty(referrer)) {
-                resolveUsername.flags |= 1;
-                resolveUsername.referer = referrer;
-            }
-            req = resolveUsername;
+        // A Spark Name may be all digits, and there are no phone numbers here that it could be mistaken for.
+        final TLRPC.TL_contacts_resolveUsername req = new TLRPC.TL_contacts_resolveUsername();
+        req.username = username;
+        if (!TextUtils.isEmpty(referrer)) {
+            req.flags |= 1;
+            req.referer = referrer;
         }
         final int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             ArrayList<Utilities.Callback<Long>> finalConsumers = resolvingConsumers.remove(username);

@@ -33,6 +33,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.ShareBroadcastReceiver;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.support.customtabs.CustomTabsCallback;
 import org.telegram.messenger.support.customtabs.CustomTabsClient;
@@ -210,14 +211,14 @@ public class Browser {
         if (link.startsWith("@")) {
             return link.substring(1);
         }
-        if (link.startsWith("t.me/")) {
-            return link.substring(5);
+        if (link.startsWith(SparkNetwork.DOMAIN + "/")) {
+            return link.substring((SparkNetwork.DOMAIN + "/").length());
         }
-        if (link.startsWith("http://t.me/")) {
-            return link.substring(12);
+        if (link.startsWith("http://" + SparkNetwork.DOMAIN + "/")) {
+            return link.substring(("http://" + SparkNetwork.DOMAIN + "/").length());
         }
-        if (link.startsWith("https://t.me/")) {
-            return link.substring(13);
+        if (link.startsWith("https://" + SparkNetwork.DOMAIN + "/")) {
+            return link.substring(("https://" + SparkNetwork.DOMAIN + "/").length());
         }
         Matcher prefixMatcher = LaunchActivity.PREFIX_T_ME_PATTERN.matcher(link);
         if (prefixMatcher.find()) {
@@ -229,14 +230,14 @@ public class Browser {
     public static boolean urlMustNotHaveConfirmation(String url) {
         return (
             isTelegraphUrl(url, false, true) ||
-            url.matches("^(https://)?t\\.me/iv\\??(/.*|$)") || // t.me/iv?
+            url.matches("^(https://)?" + java.util.regex.Pattern.quote(SparkNetwork.DOMAIN) + "/iv\\??(/.*|$)") || // DOMAIN/iv?
             url.matches("^(https://)?telegram\\.org/(blog|tour)(/.*|$)") || // telegram.org/blog, telegram.org/tour
             url.matches("^(https://)?fragment\\.com(/.*|$)") // fragment.com
         );
     }
 
     public static boolean isGetPremiumUrl(String url) {
-        return url != null && url.matches("(?i)^(https?://)?(t\\.me|telegram\\.me|telegram\\.dog)/getpremium([/?#].*)?$");
+        return url != null && url.matches("(?i)^(https?://)?" + java.util.regex.Pattern.quote(SparkNetwork.DOMAIN) + "/getpremium([/?#].*)?$");
     }
 
     public static class Progress {
@@ -775,7 +776,7 @@ public class Browser {
 
         Matcher prefixMatcher = LaunchActivity.PREFIX_T_ME_PATTERN.matcher(host);
         if (prefixMatcher.find()) {
-            uri = Uri.parse("https://t.me/" + prefixMatcher.group(1) + (TextUtils.isEmpty(uri.getPath()) ? "" : "/" + uri.getPath()) + (TextUtils.isEmpty(uri.getQuery()) ? "" : "?" + uri.getQuery()));
+            uri = Uri.parse("https://" + SparkNetwork.DOMAIN + "/" + prefixMatcher.group(1) + (TextUtils.isEmpty(uri.getPath()) ? "" : "/" + uri.getPath()) + (TextUtils.isEmpty(uri.getQuery()) ? "" : "?" + uri.getQuery()));
 
             host = uri.getHost();
             host = host != null ? host.toLowerCase() : "";
@@ -809,14 +810,14 @@ public class Browser {
                 }
                 return true;
             }
-        } else if ("telegram.me".equals(host) || "t.me".equals(host)) {
+        } else if (SparkNetwork.isLinkHost(host)) {
             String path = uri.getPath();
             if (path != null && path.length() > 1) {
                 if (all) {
                     return true;
                 }
                 path = path.substring(1).toLowerCase();
-                if (path.equals("iv") || path.startsWith("s/")) {
+                if (path.equals("iv") || path.startsWith("s/") || path.equals("sign")) {
                     if (forceBrowser != null) {
                         forceBrowser[0] = true;
                     }

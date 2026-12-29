@@ -943,7 +943,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                 }
                 if (user != null) {
                     final TLRPC.User finalUser = user;
-                    userCell.setData(user, null, () -> PhoneFormat.getInstance().format("+" + finalUser.phone), divider);
+                    userCell.setData(user, null, () -> TextUtils.isEmpty(finalUser.phone) ? "@" + UserObject.getPublicUsername(finalUser) : PhoneFormat.getInstance().format("+" + finalUser.phone), divider);
                 }
 
                 userCell.setChecked(selectedContacts.containsKey(ListItemID.of(object)), false);
@@ -1182,7 +1182,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                 }
                 if (user != null) {
                     final TLRPC.User finalUser = user;
-                    userCell.setData(user, searchResultNames.get(position - 1), () -> PhoneFormat.getInstance().format("+" + finalUser.phone), divider);
+                    userCell.setData(user, searchResultNames.get(position - 1), () -> TextUtils.isEmpty(finalUser.phone) ? "@" + UserObject.getPublicUsername(finalUser) : PhoneFormat.getInstance().format("+" + finalUser.phone), divider);
                 }
 
                 userCell.setChecked(selectedContacts.containsKey(ListItemID.of(object)), false);

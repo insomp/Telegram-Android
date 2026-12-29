@@ -18,6 +18,7 @@
 #include <openssl/sha.h>
 #include "ConnectionsManager.h"
 #include "EngineHost.h"
+#include "SparkNetwork.h"
 #include "Datacenter.h"
 #include "Connection.h"
 #include "Request.h"
@@ -64,22 +65,8 @@ static int64_t engineKeyId(const uint8_t *key) {
     return id;
 }
 
-static const char *const ENGINE_PRODUCTION_KEY = "-----BEGIN RSA PUBLIC KEY-----\n"
-                                                 "MIIBCgKCAQEA6LszBcC1LGzyr992NzE0ieY+BSaOW622Aa9Bd4ZHLl+TuFQ4lo4g\n"
-                                                 "5nKaMBwK/BIb9xUfg0Q29/2mgIR6Zr9krM7HjuIcCzFvDtr+L0GQjae9H0pRB2OO\n"
-                                                 "62cECs5HKhT5DZ98K33vmWiLowc621dQuwKWSQKjWf50XYFw42h21P2KXUGyp2y/\n"
-                                                 "+aEyZ+uVgLLQbRA1dEjSDZ2iGRy12Mk5gpYc397aYp438fsJoHIgJ2lgMv5h7WY9\n"
-                                                 "t6N/byY9Nw9p21Og3AoXSL2q/2IJ1WRUhebgAdGVMlV1fkuOQoEzR7EdpqtQD9Cs\n"
-                                                 "5+bfo3Nhmcyvk5ftB0WkJ9z6bNZ7yxrP8wIDAQAB\n"
-                                                 "-----END RSA PUBLIC KEY-----";
-static const char *const ENGINE_TEST_KEY = "-----BEGIN RSA PUBLIC KEY-----\n"
-                                           "MIIBCgKCAQEAyMEdY1aR+sCR3ZSJrtztKTKqigvO/vBfqACJLZtS7QMgCGXJ6XIR\n"
-                                           "yy7mx66W0/sOFa7/1mAZtEoIokDP3ShoqF4fVNb6XeqgQfaUHd8wJpDWHcR2OFwv\n"
-                                           "plUUI1PLTktZ9uW2WE23b+ixNwJjJGwBDJPQEQFBE+vfmH0JP503wr5INS1poWg/\n"
-                                           "j25sIWeYPHYeOrFp/eXaqhISP6G+q2IeTaWTXpwZj4LzXq5YOpk4bYEQ6mvRq7D1\n"
-                                           "aHWfYmlEGepfaYR8Q0YqvvhYtMte3ITnuSJs171+GDqpdKcSwHnd6FudwGO4pcCO\n"
-                                           "j4WcDuXc2CTHgH8gFTNhp/Y8/SpDOhvn9QIDAQAB\n"
-                                           "-----END RSA PUBLIC KEY-----";
+static const char *const ENGINE_PRODUCTION_KEY = SPARK_SERVER_KEY;
+static const char *const ENGINE_TEST_KEY = SPARK_SERVER_KEY;
 
 static inline uint64_t engineSessionKey(uint32_t datacenterId, uint32_t connectionType) {
     return ((uint64_t) datacenterId << 32) | connectionType;
@@ -163,7 +150,7 @@ void ConnectionsManager::engineCollectAddresses(Datacenter *datacenter, bool med
             lists[1] = ipv6;
         }
     }
-    // tgnet's Connection tries each address on its own port, 443 and 5222 (Datacenter::defaultPorts), and the static
+    // tgnet's Connection tries each address on its own port (Datacenter::defaultPorts), and the static
     // addresses first through a proxy (Connection::connect, TcpAddressFlagStatic). The engine walks the list in order,
     // so it gets the same candidates.
     bool viaProxy = !proxyAddress.empty();
@@ -182,8 +169,8 @@ void ConnectionsManager::engineCollectAddresses(Datacenter *datacenter, bool med
         }
         storage.addresses.push_back(value);
     };
-    // Within a family the static addresses go first through a proxy and last otherwise; each address on its own port
-    // first, then on 443 and 5222. The two families alternate, the preferred one (tgnet's strategy) first: the engine
+    // Within a family the static addresses go first through a proxy and last otherwise; each address on its own
+    // port. The two families alternate, the preferred one (tgnet's strategy) first: the engine
     // races the next address when the first has not connected in a second, so that one is of the other family, and a
     // family the network cannot reach (an IPv6 strategy without an IPv6 route) costs a second, not a connect timeout.
     std::vector<std::pair<TcpAddress *, int32_t>> candidates[2];
@@ -197,15 +184,6 @@ void ConnectionsManager::engineCollectAddresses(Datacenter *datacenter, bool med
             for (auto &address : *list) {
                 if (((address.flags & TcpAddressFlagStatic) != 0) == staticPass) {
                     candidates[family].emplace_back(&address, address.port);
-                }
-            }
-        }
-        for (int pass = 0; pass < 2; pass++) {
-            bool staticPass = viaProxy ? pass == 0 : pass == 1;
-            for (auto &address : *list) {
-                if (((address.flags & TcpAddressFlagStatic) != 0) == staticPass && address.secret.empty()) {
-                    candidates[family].emplace_back(&address, 443);
-                    candidates[family].emplace_back(&address, 5222);
                 }
             }
         }

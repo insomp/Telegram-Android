@@ -4,6 +4,7 @@ import android.text.TextUtils;
 
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.tgnet.TLRPC;
 
 public class ChannelBoostUtilities {
@@ -11,9 +12,9 @@ public class ChannelBoostUtilities {
         TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
         String username = ChatObject.getPublicUsername(chat);
         if (!TextUtils.isEmpty(username)) {
-            return "https://t.me/boost/" + ChatObject.getPublicUsername(chat);
+            return "https://" + SparkNetwork.DOMAIN + "/boost/" + ChatObject.getPublicUsername(chat);
         } else {
-            return "https://t.me/boost/?c=" + -dialogId;
+            return "https://" + SparkNetwork.DOMAIN + "/boost/?c=" + -dialogId;
         }
     }
 }

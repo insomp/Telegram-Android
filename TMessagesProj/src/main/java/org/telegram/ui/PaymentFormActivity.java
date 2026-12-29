@@ -108,6 +108,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SRPHelper;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
@@ -1256,7 +1257,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                         shouldNavigateBack = !url.equals(webViewUrl);
                         try {
                             Uri uri = Uri.parse(url);
-                            if ("t.me".equals(uri.getHost())) {
+                            if (SparkNetwork.isLinkHost(uri.getHost())) {
                                 goToNextStep();
                                 return true;
                             }
@@ -2538,7 +2539,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                         public boolean shouldOverrideUrlLoading(WebView view, String url) {
                             try {
                                 Uri uri = Uri.parse(url);
-                                if ("t.me".equals(uri.getHost())) {
+                                if (SparkNetwork.isLinkHost(uri.getHost())) {
                                     goToNextStep();
                                     return true;
                                 }

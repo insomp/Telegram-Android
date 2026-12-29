@@ -494,9 +494,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                             AccountFrozenAlert.show(currentAccount);
                             return;
                         }
-                        NewContactBottomSheet activity = new NewContactBottomSheet(ContactsActivity.this, getContext());
-                        activity.setInitialPhoneNumber(str, true);
-                        activity.show();
+                        SparkNameDialog.show(ContactsActivity.this);
                     }
                 } else if (object instanceof ContactsController.Contact) {
                     ContactsController.Contact contact = (ContactsController.Contact) object;
@@ -768,7 +766,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                     AccountFrozenAlert.show(currentAccount);
                     return;
                 }
-                new NewContactBottomSheet(ContactsActivity.this, getContext()).show();
+                SparkNameDialog.show(ContactsActivity.this);
             });
 
             floatingButton.setAnimation(R.raw.write_contacts_fab_icon, 44);

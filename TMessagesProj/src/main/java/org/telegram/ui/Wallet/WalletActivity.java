@@ -86,6 +86,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.TelegramQRCodeWriter;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
@@ -1822,7 +1823,7 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
     }
 
     private static boolean isTelegramHost(@Nullable String host) {
-        return host != null && ("t.me".equalsIgnoreCase(host) || "telegram.me".equalsIgnoreCase(host) || "telegram.dog".equalsIgnoreCase(host));
+        return SparkNetwork.isLinkHost(host);
     }
 
     /** A scanned text as a link; a t.me link without a scheme gets https. */

@@ -270,7 +270,7 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
                     passcodeSaveIntentAccount = intentAccount;
                     passcodeSaveIntentState = state;
 
-                    LoginActivity fragment = new LoginActivity();
+                    SparkLoginActivity fragment = new SparkLoginActivity();
                     if (AndroidUtilities.isTablet()) {
                         layersActionBarLayout.addFragmentToStack(fragment);
                     } else {

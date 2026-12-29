@@ -1,46 +1,64 @@
-## Telegram messenger for Android
+# SparkChat for Android
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+A fork of [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) (13.4.6) for a messaging network of
+your own, where people sign in with the [Firo Spark Name](https://firo.org) they own. There are no phone numbers and no
+passwords. It talks only to the server you build it for (`sparkd`), never to Telegram's.
 
-## Creating your Telegram Application
+Not made or endorsed by Telegram or by the Firo project. "SparkChat" and its icon are placeholders: change them freely.
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+## Signing in
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+1. You type your Spark Name, and the server answers with a code.
+2. The app shows a message with that code. You sign it in Firo Core with the Spark address of the name
+   (**File > Sign message**), either on the server's web page on your computer, or by pasting the signature into the app.
+3. The server looks up which address the name belongs to on the Firo chain and checks the signature.
 
-### API, Protocol documentation
+Signing needs a recent Firo Core: the desktop wallet can do it since 0.14.17.2, and 0.14.18.0 is a mandatory update anyway.
 
-Telegram API manuals: https://core.telegram.org/api
+## Building it
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+The app has to know your server's address and key. On the server, `sparkd key` prints both.
 
-### Compilation Guide
+**On GitHub, without installing anything.** In your fork, add the output of `sparkd key` as the repository *variable*
+`SPARK_NETWORK_JSON` (Settings > Secrets and variables > Actions > Variables). Then run *Build APK* on the Actions tab. Use a
+public repository: its build machines have the memory this needs. Before giving the app to other people, add your own signing key, as
+described at the top of [.github/workflows/apk.yml](.github/workflows/apk.yml).
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+**On your computer.** You need JDK 17, Android SDK 36, build tools 36.0.0, NDK 27.2.12479018 and CMake 3.22.1.
 
-You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+```bash
+git submodule update --init --recursive --depth=1
+sparkd key > network.json                              # on the server; copy the file here
+python3 Tools/spark/configure_network.py network.json
+./gradlew :TMessagesProj_App:assembleAfatRelease       # TMessagesProj_App/build/outputs/apk/afat/release/
+```
 
-1. Clone the Telegram source code with its submodules:
-   ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
-   ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
-   ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
-   ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
+`TMessagesProj/config/release.keystore` is a public test key. Replace it, and the passwords in `gradle.properties`, before you
+publish anything. After a new server key the app has to be built again.
 
-### Localization
+## Making it yours
 
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+| What | Where |
+|---|---|
+| Name | `app_name` in the server's configuration, then `configure_network.py` |
+| Icon and logo | `Tools/spark/make_brand.py` |
+| Package id (`org.sparkchat.app`) | `APP_PACKAGE` in `gradle.properties`, the three `google-services.json`, `res/values/spark.xml`, `res/xml/auth_menu.xml`, `BuildVars.isBetaApp` |
+
+## What is different from Telegram
+
+- One server, whose address and key are in `jni/tgnet/SparkNetwork.h`. Telegram's servers, keys and address lookups are out.
+- `ui/SparkLoginActivity.java` replaces the phone-number login.
+- Names follow Firo's rule: 1 to 20 letters, digits, hyphens and dots. They are changed on the chain, not in the app.
+- Notifications come over the app's own connection. Google's push service and Telegram's Google project are not used. Android
+  shows this as a background connection; if messages arrive late, exempt the app from battery optimization.
+- Links to people are `https://<your domain>/<name>`. `t.me` links open in the browser, as they belong to another network.
+- The Huawei and HockeyApp builds are switched off in `settings.gradle`; they belong to Telegram's own accounts.
+
+The server supports signing in, profiles, contacts, search and one-to-one chats with media. Menus for things it does not have
+(groups, channels, calls, secret chats, stories, bots, stickers) are still in the app and answer with an error.
+
+Location messages need a Google Maps key of your own, in `TMessagesProj/config/*/AndroidManifest*.xml`.
+
+## Licence
+
+GNU GPL v2 or later, as Telegram for Android; see [LICENSE](LICENSE). If you give the app to other people, you must offer them your source code too.
