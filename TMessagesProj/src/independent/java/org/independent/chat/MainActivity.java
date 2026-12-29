@@ -17,6 +17,11 @@ import org.json.*;
 import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.MessageDrawable;
 import org.telegram.ui.MainTabsLayout;
+import org.telegram.ui.Cells.ChatAvatar;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import org.telegram.ui.Components.ComposerButton;
 import org.telegram.ui.Components.ChatListStyle;
 import org.telegram.ui.ActionBar.LaunchWindow;
@@ -43,6 +48,7 @@ public final class MainActivity extends Activity {
             posts = new ArrayList<>();
     private FrameLayout root, stage;
     private PairEngine engine;
+    private ChatWallpaper wallpaper;
     private boolean foreground, ready, signedIn, paired, listing, loading, sending,
             alerts, saved, more, preparing, registration;
     private int session, page, historySeq;
@@ -409,6 +415,13 @@ public final class MainActivity extends Activity {
             arrow.setRotatedColor(BLUE);
             back.setImageDrawable(arrow);
             icon(bar,back);
+            ImageView avatar=new ImageView(this);
+            avatar.setImageDrawable(new ChatAvatar(title));
+            avatar.setContentDescription("View conversation details");
+            avatar.setOnClickListener(v->action.run());
+            LinearLayout.LayoutParams avatarSize=size(dp(42),dp(42));
+            avatarSize.setMarginEnd(dp(10));
+            bar.addView(avatar,avatarSize);
         } else bar.setPadding(dp(17),0,dp(6),0);
         LinearLayout names=box(false);
         TextView heading=label(title,canGoBack?18:24,INK,true);
@@ -417,6 +430,7 @@ public final class MainActivity extends Activity {
         names.addView(heading,size(MATCH,FIT));
         subtitle=label(detail,13,MUTED,false);
         subtitle.setSingleLine();
+        subtitle.setEllipsize(TextUtils.TruncateAt.END);
         names.addView(subtitle,size(MATCH,FIT));
         names.setOnClickListener(v->action.run());
         bar.addView(names,grow(0,FIT));
@@ -444,7 +458,6 @@ public final class MainActivity extends Activity {
                         filter=value;
                         filterRooms();
                     })));
-            if (!contacts) icon(bar,icon(R.drawable.msg_add,"Create or join",this::newChat));
         }
         body.addView(bar,size(MATCH,dp(70)));
         status=label("Updating chats…",14,MUTED,false);
@@ -712,11 +725,14 @@ public final class MainActivity extends Activity {
         content.addView(status,size(MATCH,FIT));
         list=new ListView(this);
         list.setDivider(null);
-        list.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xffe1efe9,0xffdfebf5,0xffccdfe9}));
+        if (wallpaper==null) wallpaper=new ChatWallpaper(getResources());
+        list.setBackground(wallpaper.drawable());
         list.setPadding(dp(7),dp(10),dp(7),dp(10));
         ChatListStyle.messages(list,true);
         list.setStackFromBottom(true);
         previous=button("Load earlier messages",false,()->history(true,false));
+        previous.setTextColor(WHITE);
+        ripple(previous,0x80406045,22);
         list.addHeaderView(previous,null,false);
         previous.setVisibility(View.GONE);
         adapter=new BaseAdapter() {
@@ -820,21 +836,53 @@ public final class MainActivity extends Activity {
         });
     }
 
+    private static LocalDate localDate(JSONObject post) {
+        return Instant.ofEpochSecond(post.optLong("date")).atZone(ZoneId.systemDefault()).toLocalDate();
+    }
+
+    private TextView dayLabel(LocalDate date) {
+        LocalDate today=LocalDate.now();
+        String pattern=date.getYear()==today.getYear()?"MMMMd":"yMMMMd";
+        String format=android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(),pattern);
+        String title=date.equals(today)?"Today":date.equals(today.minusDays(1))?"Yesterday":
+                date.format(DateTimeFormatter.ofPattern(format,Locale.getDefault()));
+        TextView chip=label(title,13,WHITE,true);
+        chip.setGravity(Gravity.CENTER);
+        chip.setIncludeFontPadding(false);
+        chip.setBackground(shape(0x80365936,16));
+        pad(chip,12,5);
+        return chip;
+    }
+
+    private boolean grouped(JSONObject post, int index) {
+        if(index<0 || index>=posts.size())return false;
+        JSONObject other=posts.get(index);
+        return post.optString("sender").equals(other.optString("sender"))
+                && Math.abs(post.optLong("date")-other.optLong("date"))<300
+                && localDate(post).equals(localDate(other));
+    }
+
     private View bubble(int position) {
         JSONObject post=posts.get(position);
         String author=post.optString("sender");
         boolean own=author.equals(me), hasPhoto=post.optBoolean("image"), bookmarked=post.optBoolean("saved");
-        boolean adjacent=position>0 && author.equals(posts.get(position-1).optString("sender"));
+        boolean adjacent=grouped(post,position-1), followed=grouped(post,position+1);
         LinearLayout wrap=box(false);
         wrap.setGravity(own?Gravity.END:Gravity.START);
-        wrap.setPadding(dp(own?46:0),adjacent?0:dp(3),dp(own?0:46),0);
+        LocalDate day=localDate(post);
+        if(position==0 || !day.equals(localDate(posts.get(position-1)))) {
+            LinearLayout.LayoutParams centered=size(FIT,FIT);
+            centered.gravity=Gravity.CENTER_HORIZONTAL;
+            centered.setMargins(0,dp(9),0,dp(8));
+            wrap.addView(dayLabel(day),centered);
+        }
         LinearLayout body=box(false);
-        body.setMinimumWidth(dp(84));
-        body.setPadding(dp(own?13:18),dp(9),dp(own?18:13),dp(8));
-        MessageDrawable bubble=new MessageDrawable(own,hasPhoto,own?0xffd2f8c5:WHITE);
-        bubble.setTopBottomNear(adjacent,false);
+        body.setMinimumWidth(dp(74));
+        body.setPadding(dp(own?12:17),dp(8),dp(own?17:12),dp(7));
+        MessageDrawable bubble=new MessageDrawable(own,hasPhoto,own?0xffe1ffc7:WHITE);
+        bubble.setTopBottomNear(adjacent,followed);
         body.setBackground(bubble);
-        if(!own&&current>0)body.addView(label("@"+author,14,0xff187abb,true));
+        if(!own&&current>0&&!adjacent)body.addView(label("@"+author,14,0xff187abb,true));
         if(hasPhoto) {
             TextView photo=button("View photo",false,()->viewPhoto(post));
             photo.setCompoundDrawablesWithIntrinsicBounds(R.drawable.msg_gallery,0,0,0);
@@ -842,18 +890,31 @@ public final class MainActivity extends Activity {
             photo.setCompoundDrawablePadding(dp(8));
             body.addView(photo);
         }
-        String text=post.optString("text");
-        if(!text.isEmpty()) {
-            TextView message=label(text,16,INK,false);
-            message.setMaxWidth(Math.max(dp(150),list.getWidth()-dp(106)));
-            body.addView(message,size(FIT,FIT));
-        }
         java.util.Date date=new java.util.Date(post.optLong("date")*1000L);
-        String stamp=android.text.format.DateUtils.isToday(date.getTime())?"":android.text.format.DateFormat.getMediumDateFormat(this).format(date)+" · ";
-        stamp+=android.text.format.DateFormat.getTimeFormat(this).format(date);
-        TextView time=label((bookmarked?"★  ":"")+stamp,11,own?0xff39764a:MUTED,false);
+        String stamp=android.text.format.DateFormat.getTimeFormat(this).format(date);
+        int color=own?0xff488949:0xff758991;
+        TextView time=label((bookmarked?"\u2605  ":"")+stamp,11,color,false);
         time.setGravity(Gravity.END);
-        body.addView(time,size(MATCH,FIT));
+        time.setIncludeFontPadding(false);
+        // Only positive IDs from authenticated server history reach this adapter.
+        // A single check means accepted by the service. No read receipt is inferred.
+        if(own && post.optLong("id")>0) {
+            Drawable check=getDrawable(R.drawable.msg_check_s).mutate();
+            check.setTint(color);
+            time.setCompoundDrawablesWithIntrinsicBounds(null,null,check,null);
+            time.setCompoundDrawablePadding(dp(3));
+            time.setContentDescription(time.getText()+", sent");
+        }
+        String text=post.optString("text");
+        if(text.isEmpty()) {
+            body.addView(time,size(MATCH,FIT));
+        } else {
+            TextView message=label(text,16,0xff121a22,false);
+            message.setIncludeFontPadding(false);
+            MessageTextLayout textLayout=new MessageTextLayout(this);
+            textLayout.setContent(message,time);
+            body.addView(textLayout,size(MATCH,FIT));
+        }
         if(current>0) {
             body.setOnClickListener(v->dialog(new AlertDialog.Builder(this).setAdapter(actions(new String[]{
                 bookmarked?"Remove bookmark":"Save message"
@@ -864,7 +925,11 @@ public final class MainActivity extends Activity {
             }))));
             body.setOnLongClickListener(v->v.performClick());
         }
-        wrap.addView(body,size(FIT,FIT));
+        LinearLayout.LayoutParams side=size(FIT,FIT);
+        side.setMarginStart(dp(own?40:0));
+        side.setMarginEnd(dp(own?0:40));
+        side.topMargin=adjacent?0:dp(3);
+        wrap.addView(body,side);
         return wrap;
     }
 

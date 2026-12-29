@@ -1,3 +1,7 @@
+import com.android.ide.common.vectordrawable.Svg2Vector
+import com.android.ide.common.vectordrawable.VdPreview
+import javax.imageio.ImageIO
+
 plugins {
     id 'com.android.application' version '8.7.3'
 }
@@ -17,7 +21,24 @@ def sharedSources = tasks.register('selectSharedSources', Sync) {
     into(generated.map { it.dir('java/org/telegram') })
 }
 
+// Use the original default mask. Rasterize it once with AGP's SVG tools so
+// opening a conversation never parses 745 paths on the Android UI thread.
+def pattern = file('src/main/res/raw/default_pattern.svg')
 def sharedImages = tasks.register('selectTelegramArtwork', Sync) {
+    inputs.file(pattern)
+    doLast {
+        def xml = new ByteArrayOutputStream()
+        def conversionError = Svg2Vector.parseSvgToXml(pattern.toPath(), xml)
+        if (conversionError) throw new GradleException(conversionError)
+        def errors = new StringBuilder()
+        def mask = VdPreview.getPreviewFromVectorXml(VdPreview.TargetSize.createFromMaxDimension(2220),
+                xml.toString('UTF-8'), errors)
+        if (mask == null || mask.width != 1080 || mask.height != 2220 || errors.length() > 0)
+            throw new GradleException("Invalid default wallpaper mask (${errors})")
+        def target = new File(destinationDir, 'drawable-nodpi/default_pattern.png')
+        target.parentFile.mkdirs()
+        ImageIO.write(mask, 'png', target)
+    }
     from('src/main/res') {
         include 'drawable/send_plane_24.xml'
         ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi'].each { density ->

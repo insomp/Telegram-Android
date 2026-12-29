@@ -10,7 +10,6 @@ import android.content.Context;
 import android.graphics.*;
 import android.text.*;
 import android.view.View;
-import java.util.Locale;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 public final class DialogCell extends View {
@@ -20,24 +19,20 @@ public final class DialogCell extends View {
     private static final float BADGE_GAP = DialogRowLayout.BADGE_GAP;
     private static final float BADGE_MARGIN = DialogRowLayout.BADGE_MARGIN;
     private static final int avatarStart = 11, messagePaddingStart = 72;
-    private static final int[] TOP = {0xff63b9ff,0xffac96ff,0xff6bdaa5,0xfff5ad66,0xffe986be,0xff72ccd7};
-    private static final int[] BOTTOM = {0xff3982da,0xff7561d6,0xff2cac82,0xffe3744c,0xffca598b,0xff3399ab};
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final TextPaint namePaint = type(17,0xff182735,true);
     private final TextPaint currentMessagePaint = type(14,0xff708395,false);
     private final TextPaint countTextPaint = type(12, Color.WHITE,true);
-    private final TextPaint avatarPaint = type(21,Color.WHITE,true);
     private final TextPaint detailPaint = type(12,0xff7890a4,false);
     private int countLeft,countWidth,messageLeft,avatarLeft,avatarTop,countTop;
     private StaticLayout countLayout, nameLayout, messageLayout;
-    private String name="", message="", badge="", detail="", initials="";
+    private String name="", message="", badge="", detail="";
     private boolean muted, rtl;
-    private Shader gradient;
+    private ChatAvatar avatar;
 
     public DialogCell(Context context) {
         super(context);
-        avatarPaint.setTextAlign(Paint.Align.CENTER);
     }
 
     private TextPaint type(int size,int color,boolean medium) {
@@ -59,10 +54,7 @@ public final class DialogCell extends View {
             countWidth=DialogRowLayout.countWidth(countTextPaint,badge);
             countLayout=DialogRowLayout.counter(badge,countTextPaint,countWidth);
         }
-        String label=title.replaceFirst("^@","").trim();
-        initials=label.isEmpty() ? "?" : label.substring(0,label.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT);
-        int color=Math.floorMod(title.hashCode(),TOP.length);
-        gradient=new LinearGradient(0,dp(9),0,dp(61),TOP[color],BOTTOM[color],Shader.TileMode.CLAMP);
+        avatar=new ChatAvatar(title);
         setContentDescription(title+", "+kind+", "+preview+(unread>0 ? ", "+unread+" unread" : "")+(quiet ? ", muted":""));
         requestLayout();
         invalidate();
@@ -104,10 +96,8 @@ public final class DialogCell extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        paint.setShader(gradient);
-        canvas.drawCircle(avatarLeft+dp(26),avatarTop+dp(26),dp(26),paint);
-        paint.setShader(null);
-        canvas.drawText(initials,avatarLeft+dp(26),avatarTop+dp(26)-(avatarPaint.ascent()+avatarPaint.descent())/2,avatarPaint);
+        avatar.setBounds(avatarLeft, avatarTop, avatarLeft + dp(52), avatarTop + dp(52));
+        avatar.draw(canvas);
         canvas.save();
         canvas.translate(rtl ? avatarLeft-dp(13)-nameLayout.getWidth() : dp(messagePaddingStart+4),dp(14));
         nameLayout.draw(canvas);
