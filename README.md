@@ -42,7 +42,7 @@ publish anything. After a new server key the app has to be built again.
 |---|---|
 | Name | `app_name` in the server's configuration, then `configure_network.py` |
 | Icon and logo | `Tools/spark/make_brand.py` |
-| Package id (`org.sparkchat.app`) | `APP_PACKAGE` in `gradle.properties`, the three `google-services.json`, `res/values/spark.xml`, `res/xml/auth_menu.xml`, `BuildVars.isBetaApp` |
+| Package id (`im.sidelane.messenger`) | `APP_PACKAGE` in `gradle.properties`, the three `google-services.json`, `res/values/spark.xml`, `res/xml/auth_menu.xml`, `BuildVars.isBetaApp` |
 
 ## What is different from Telegram
 

@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:100000000000:android:0000000000000001",
         "android_client_info": {
-          "package_name": "org.sparkchat.app"
+          "package_name": "im.sidelane.messenger"
         }
       },
       "oauth_client": [],
@@ -28,7 +28,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:100000000000:android:0000000000000002",
         "android_client_info": {
-          "package_name": "org.sparkchat.app.beta"
+          "package_name": "im.sidelane.messenger.beta"
         }
       },
       "oauth_client": [],
@@ -47,7 +47,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:100000000000:android:0000000000000003",
         "android_client_info": {
-          "package_name": "org.sparkchat.app.web"
+          "package_name": "im.sidelane.messenger.web"
         }
       },
       "oauth_client": [],

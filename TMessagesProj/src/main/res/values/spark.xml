@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The type of the account that Android's settings show. The same as in xml/auth_menu.xml (targetPackage). -->
-    <string name="SparkAccountType" translatable="false">org.sparkchat.app</string>
+    <string name="SparkAccountType" translatable="false">im.sidelane.messenger</string>
 </resources>
