@@ -24,7 +24,11 @@ The app has to know your server's address and key. On the server, `sparkd key` p
 public repository: its build machines have the memory this needs. Before giving the app to other people, add your own signing key, as
 described at the top of [.github/workflows/apk.yml](.github/workflows/apk.yml).
 
-**On your computer.** You need JDK 17, Android SDK 36, build tools 36.0.0, NDK 27.2.12479018 and CMake 3.22.1.
+**On your own Ubuntu machine**, with an Intel or AMD processor, 16 GB of memory and 60 GB of free disk space: put `network.json`, and
+if you have them `sidelane.keystore` and `maps.txt`, into `~/SidelaneKey` and run `Tools/spark/build_apk.sh`. It installs what is missing
+and puts the APK into `~/SidelaneAPK`. Do not use the machine that runs your chat server.
+
+**By hand.** You need JDK 17, Android SDK 36, build tools 36.0.0, NDK 27.2.12479018 and CMake 3.22.1.
 
 ```bash
 git submodule update --init --recursive --depth=1
