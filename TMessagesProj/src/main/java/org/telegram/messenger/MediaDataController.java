@@ -1552,6 +1552,16 @@ public class MediaDataController extends BaseController {
         cleanupStickerSetCache();
     }
 
+    // A not-modified reply inherits from TL_messages_stickerSet but contains no pack.
+    // Only complete sets can populate the cache or be indexed by name and ID.
+    private static boolean isFullStickerSet(TLObject response) {
+        if (!(response instanceof TLRPC.TL_messages_stickerSet)) {
+            return false;
+        }
+        TLRPC.StickerSet set = ((TLRPC.TL_messages_stickerSet) response).set;
+        return set != null && set.short_name != null;
+    }
+
     private TLRPC.TL_messages_stickerSet getCachedStickerSetInternal(long id, Integer hash) {
         TLRPC.TL_messages_stickerSet set = null;
         SQLiteCursor cursor = null;
@@ -1578,7 +1588,7 @@ public class MediaDataController extends BaseController {
                 cursor.dispose();
             }
         }
-        return set;
+        return isFullStickerSet(set) ? set : null;
     }
 
 
@@ -1608,7 +1618,7 @@ public class MediaDataController extends BaseController {
                 cursor.dispose();
             }
         }
-        return set;
+        return isFullStickerSet(set) ? set : null;
     }
 
     private final HashMap<String, ArrayList<Utilities.Callback2<Boolean, TLRPC.TL_messages_stickerSet>>> loadingStickerSets = new HashMap<>();
@@ -1634,7 +1644,7 @@ public class MediaDataController extends BaseController {
                 ArrayList<Utilities.Callback2<Boolean, TLRPC.TL_messages_stickerSet>> loadingCallbacks = loadingStickerSets.get(key);
                 if (loadingCallbacks != null) {
                     for (int i = 0; i < loadingCallbacks.size(); ++i) {
-                        if (response != null) {
+                        if (isFullStickerSet(response)) {
                             loadingCallbacks.get(i).run(true, (TLRPC.TL_messages_stickerSet) response);
                         } else {
                             loadingCallbacks.get(i).run(false, null);
@@ -1683,7 +1693,7 @@ public class MediaDataController extends BaseController {
             req.stickerset.id = stickerSet.id;
             req.stickerset.access_hash = stickerSet.access_hash;
             getConnectionsManager().sendRequest(req, (response, error) -> {
-                if (response != null) {
+                if (isFullStickerSet(response)) {
                     TLRPC.TL_messages_stickerSet set = (TLRPC.TL_messages_stickerSet) response;
                     AndroidUtilities.runOnUIThread(() -> {
                         groupStickerSets.put(set.set.id, set);
@@ -2566,7 +2576,7 @@ public class MediaDataController extends BaseController {
         req.stickerset = MessageObject.getInputStickerSet(message);
         getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             ArrayList<TLRPC.Message> arrayList = verifyingMessages.get(name);
-            if (response != null) {
+            if (isFullStickerSet(response)) {
                 TLRPC.TL_messages_stickerSet set = (TLRPC.TL_messages_stickerSet) response;
                 storeTempStickerSet(set);
                 for (int b = 0, N2 = arrayList.size(); b < N2; b++) {
@@ -2656,7 +2666,7 @@ public class MediaDataController extends BaseController {
                 req.stickerset.access_hash = stickerSet.access_hash;
 
                 getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                    TLRPC.TL_messages_stickerSet res1 = (TLRPC.TL_messages_stickerSet) response;
+                    TLRPC.TL_messages_stickerSet res1 = isFullStickerSet(response) ? (TLRPC.TL_messages_stickerSet) response : null;
                     newStickerArray.set(index, res1);
                     newStickerSets.put(stickerSet.id, res1);
                     if (newStickerSets.size() == res.sets.size()) {
@@ -2695,7 +2705,8 @@ public class MediaDataController extends BaseController {
         TLRPC.TL_messages_getStickerSet req = new TLRPC.TL_messages_getStickerSet();
         req.stickerset = new TLRPC.TL_inputStickerSetPremiumGifts();
         getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.TL_messages_stickerSet) {
+            loadingPremiumGiftStickers = false;
+            if (isFullStickerSet(response)) {
                 TLRPC.TL_messages_stickerSet stickerSet = (TLRPC.TL_messages_stickerSet) response;
                 getUserConfig().premiumGiftsStickerPack = stickerSet.set.short_name;
                 getUserConfig().lastUpdatedPremiumGiftsStickerPack = System.currentTimeMillis();
@@ -2727,7 +2738,8 @@ public class MediaDataController extends BaseController {
         TLRPC.TL_messages_getStickerSet req = new TLRPC.TL_messages_getStickerSet();
         req.stickerset = new TLRPC.TL_inputStickerSetTonGifts();
         getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.TL_messages_stickerSet) {
+            loadingPremiumTonStickers = false;
+            if (isFullStickerSet(response)) {
                 TLRPC.TL_messages_stickerSet stickerSet = (TLRPC.TL_messages_stickerSet) response;
                 getUserConfig().premiumTonStickerPack = stickerSet.set.short_name;
                 getUserConfig().lastUpdatedTonGiftsStickerPack = System.currentTimeMillis();
@@ -2759,7 +2771,8 @@ public class MediaDataController extends BaseController {
         TLRPC.TL_messages_getStickerSet req = new TLRPC.TL_messages_getStickerSet();
         req.stickerset = new TLRPC.TL_inputStickerSetEmojiGenericAnimations();
         getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.TL_messages_stickerSet) {
+            loadingGenericAnimations = false;
+            if (isFullStickerSet(response)) {
                 TLRPC.TL_messages_stickerSet stickerSet = (TLRPC.TL_messages_stickerSet) response;
                 getUserConfig().genericAnimationsStickerPack = stickerSet.set.short_name;
                 getUserConfig().lastUpdatedGenericAnimations = System.currentTimeMillis();
@@ -2794,7 +2807,8 @@ public class MediaDataController extends BaseController {
         TLRPC.TL_messages_getStickerSet req = new TLRPC.TL_messages_getStickerSet();
         req.stickerset = new TLRPC.TL_inputStickerSetEmojiDefaultTopicIcons();
         getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (response instanceof TLRPC.TL_messages_stickerSet) {
+            loadingDefaultTopicIcons = false;
+            if (isFullStickerSet(response)) {
                 TLRPC.TL_messages_stickerSet stickerSet = (TLRPC.TL_messages_stickerSet) response;
                 getUserConfig().defaultTopicIcons = stickerSet.set.short_name;
                 getUserConfig().lastUpdatedDefaultTopicIcons = System.currentTimeMillis();
@@ -2806,7 +2820,7 @@ public class MediaDataController extends BaseController {
     }
 
     public void loadStickersByEmojiOrName(String name, boolean isEmoji, boolean cache) {
-        if (loadingDiceStickerSets.contains(name) || isEmoji && diceStickerSetsByEmoji.get(name) != null) {
+        if (TextUtils.isEmpty(name) || loadingDiceStickerSets.contains(name) || isEmoji && diceStickerSetsByEmoji.get(name) != null) {
             return;
         }
         loadingDiceStickerSets.add(name);
@@ -2832,6 +2846,21 @@ public class MediaDataController extends BaseController {
                         cursor.dispose();
                     }
                 }
+                // Earlier clients persisted a four-byte not-modified response as a pack.
+                if (stickerSet instanceof TLRPC.TL_messages_stickerSetNotModified) {
+                    try {
+                        SQLitePreparedStatement delete = getMessagesStorage().getDatabase().executeFast(
+                                "DELETE FROM stickers_dice WHERE emoji = ? AND data = X'EB24F9D3'");
+                        try {
+                            delete.bindString(1, name);
+                            delete.step();
+                        } finally {
+                            delete.dispose();
+                        }
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    }
+                }
                 processLoadedDiceStickers(name, isEmoji, stickerSet, true, date);
             });
         } else {
@@ -2848,66 +2877,48 @@ public class MediaDataController extends BaseController {
                 req.stickerset = inputStickerSetShortName;
             }
             getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-                if (BuildConfig.DEBUG && error != null) { //supress test backend warning
-                    return;
-                }
-                if (response instanceof TLRPC.TL_messages_stickerSet) {
-                    processLoadedDiceStickers(name, isEmoji, (TLRPC.TL_messages_stickerSet) response, false, (int) (System.currentTimeMillis() / 1000));
-                } else {
-                    processLoadedDiceStickers(name, isEmoji, null, false, (int) (System.currentTimeMillis() / 1000));
-                }
+                TLRPC.TL_messages_stickerSet set = isFullStickerSet(response) ? (TLRPC.TL_messages_stickerSet) response : null;
+                processLoadedDiceStickers(name, isEmoji, set, false, (int) (System.currentTimeMillis() / 1000));
             }));
         }
     }
 
     private void processLoadedDiceStickers(String name, boolean isEmoji, TLRPC.TL_messages_stickerSet res, boolean cache, int date) {
-        AndroidUtilities.runOnUIThread(() -> loadingDiceStickerSets.remove(name));
-        Utilities.stageQueue.postRunnable(() -> {
-            if (cache && (res == null || Math.abs(System.currentTimeMillis() / 1000 - date) >= 60 * 60 * 24)) {
-                AndroidUtilities.runOnUIThread(() -> loadStickersByEmojiOrName(name, isEmoji, false), res == null && !cache ? 1000 : 0);
-                if (res == null) {
-                    return;
-                }
+        AndroidUtilities.runOnUIThread(() -> {
+            loadingDiceStickerSets.remove(name);
+            boolean valid = isFullStickerSet(res);
+            if (cache && (!valid || Math.abs(System.currentTimeMillis() / 1000 - date) >= 60 * 60 * 24)) {
+                // A missing or stale cache entry gets one network request, never another cache read.
+                loadStickersByEmojiOrName(name, isEmoji, false);
             }
-            if (res != null) {
-                if (!cache) {
-                    putDiceStickersToCache(name, res, date);
-                }
-                AndroidUtilities.runOnUIThread(() -> {
-                    diceStickerSetsByEmoji.put(name, res);
-                    diceEmojiStickerSetsById.put(res.set.id, name);
-                    getNotificationCenter().postNotificationName(NotificationCenter.diceStickersDidLoad, name);
-                });
-            } else if (!cache) {
-                putDiceStickersToCache(name, null, date);
+            if (!valid) {
+                return;
             }
+            if (!cache) {
+                putDiceStickersToCache(name, res, date);
+            }
+            diceStickerSetsByEmoji.put(name, res);
+            diceEmojiStickerSetsById.put(res.set.id, name);
+            getNotificationCenter().postNotificationName(NotificationCenter.diceStickersDidLoad, name);
         });
     }
 
     private void putDiceStickersToCache(String emoji, TLRPC.TL_messages_stickerSet stickers, int date) {
-        if (TextUtils.isEmpty(emoji)) {
+        if (TextUtils.isEmpty(emoji) || !isFullStickerSet(stickers)) {
             return;
         }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             try {
-                if (stickers != null) {
-                    SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO stickers_dice VALUES(?, ?, ?)");
-                    state.requery();
-                    NativeByteBuffer data = new NativeByteBuffer(stickers.getObjectSize());
-                    stickers.serializeToStream(data);
-                    state.bindString(1, emoji);
-                    state.bindByteBuffer(2, data);
-                    state.bindInteger(3, date);
-                    state.step();
-                    data.reuse();
-                    state.dispose();
-                } else {
-                    SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("UPDATE stickers_dice SET date = ?");
-                    state.requery();
-                    state.bindInteger(1, date);
-                    state.step();
-                    state.dispose();
-                }
+                SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO stickers_dice VALUES(?, ?, ?)");
+                state.requery();
+                NativeByteBuffer data = new NativeByteBuffer(stickers.getObjectSize());
+                stickers.serializeToStream(data);
+                state.bindString(1, emoji);
+                state.bindByteBuffer(2, data);
+                state.bindInteger(3, date);
+                state.step();
+                data.reuse();
+                state.dispose();
             } catch (Exception e) {
                 FileLog.e(e);
             }
@@ -2982,14 +2993,24 @@ public class MediaDataController extends BaseController {
                     if (cursor.next()) {
                         NativeByteBuffer data = cursor.byteBufferValue(0);
                         if (data != null) {
+                            boolean incomplete = false;
                             int count = data.readInt32(false);
                             for (int a = 0; a < count; a++) {
                                 TLRPC.TL_messages_stickerSet stickerSet = TLRPC.TL_messages_stickerSet.TLdeserialize(data, data.readInt32(false), false);
-                                newStickerArray.add(stickerSet);
+                                if (isFullStickerSet(stickerSet)) {
+                                    newStickerArray.add(stickerSet);
+                                } else {
+                                    incomplete = true;
+                                    if (stickerSet == null) {
+                                        break;
+                                    }
+                                }
                             }
                             data.reuse();
+                            if (!incomplete) {
+                                date = cursor.intValue(1);
+                            }
                         }
-                        date = cursor.intValue(1);
                         hash = calcStickersHash(newStickerArray);
                     }
                 } catch (Throwable e) {
@@ -3023,7 +3044,7 @@ public class MediaDataController extends BaseController {
                 req.stickerset = new TLRPC.TL_inputStickerSetAnimatedEmoji();
 
                 getConnectionsManager().sendRequest(req, (response, error) -> {
-                    if (response instanceof TLRPC.TL_messages_stickerSet) {
+                    if (isFullStickerSet(response)) {
                         ArrayList<TLRPC.TL_messages_stickerSet> newStickerArray = new ArrayList<>();
                         newStickerArray.add((TLRPC.TL_messages_stickerSet) response);
                         processLoadedStickers(type, newStickerArray, false, (int) (System.currentTimeMillis() / 1000), calcStickersHash(newStickerArray), () -> {
@@ -3095,9 +3116,10 @@ public class MediaDataController extends BaseController {
                     data.reuse();
                     state.dispose();
                 } else {
-                    SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("UPDATE stickers_v2 SET date = ?");
+                    SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("UPDATE stickers_v2 SET date = ? WHERE id = ?");
                     state.requery();
                     state.bindLong(1, date);
+                    state.bindInteger(2, type + 1);
                     state.step();
                     state.dispose();
                 }
@@ -3156,7 +3178,7 @@ public class MediaDataController extends BaseController {
     private static long calcStickersHash(ArrayList<TLRPC.TL_messages_stickerSet> sets) {
         long acc = 0;
         for (int a = 0; a < sets.size(); a++) {
-            if (sets.get(a) == null) {
+            if (!isFullStickerSet(sets.get(a))) {
                 continue;
             }
             TLRPC.StickerSet set = sets.get(a).set;
@@ -3182,13 +3204,14 @@ public class MediaDataController extends BaseController {
             }
         });
         Utilities.stageQueue.postRunnable(() -> {
-            if (cache && (res == null || BuildVars.DEBUG_PRIVATE_VERSION || Math.abs(System.currentTimeMillis() / 1000 - date) >= 60 * 60) || !cache && res == null && hash == 0) {
+            // A missing pack on the server must not trigger a one-second retry loop.
+            if (cache && (res == null || BuildVars.DEBUG_PRIVATE_VERSION || Math.abs(System.currentTimeMillis() / 1000 - date) >= 60 * 60)) {
                 AndroidUtilities.runOnUIThread(() -> {
                     if (res != null && hash != 0) {
                         loadHash[type] = hash;
                     }
                     loadStickers(type, false, false);
-                }, res == null && !cache ? 1000 : 0);
+                });
                 if (res == null) {
                     if (onFinish != null) {
                         onFinish.run();
@@ -3207,7 +3230,7 @@ public class MediaDataController extends BaseController {
 
                     for (int a = 0; a < res.size(); a++) {
                         TLRPC.TL_messages_stickerSet stickerSet = res.get(a);
-                        if (stickerSet == null || removingStickerSetsUndos.indexOfKey(stickerSet.set.id) >= 0) {
+                        if (!isFullStickerSet(stickerSet) || removingStickerSetsUndos.indexOfKey(stickerSet.set.id) >= 0) {
                             continue;
                         }
                         stickerSetsNew.add(stickerSet);
@@ -3289,7 +3312,9 @@ public class MediaDataController extends BaseController {
                 }
             } else if (!cache) {
                 AndroidUtilities.runOnUIThread(() -> loadDate[type] = date);
-                putStickersToCache(type, null, date, 0);
+                if (hash != 0) {
+                    putStickersToCache(type, null, date, 0);
+                }
 
                 if (onFinish != null) {
                     onFinish.run();
@@ -8961,10 +8986,10 @@ public class MediaDataController extends BaseController {
         req2.hash = 0;
         previewStickersLoading = true;
         ConnectionsManager.getInstance(currentAccount).sendRequest(req2, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (error != null) {
+            previewStickersLoading = false;
+            if (!(response instanceof TLRPC.TL_messages_stickers)) {
                 return;
             }
-            previewStickersLoading = false;
             TLRPC.TL_messages_stickers res = (TLRPC.TL_messages_stickers) response;
             premiumPreviewStickers.clear();
             premiumPreviewStickers.addAll(res.stickers);
