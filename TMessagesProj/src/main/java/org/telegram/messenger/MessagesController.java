@@ -18694,6 +18694,10 @@ public class MessagesController extends BaseController implements NotificationCe
                             TL_phone.TL_phoneCallDiscarded p = (TL_phone.TL_phoneCallDiscarded) call;
                             voipDebug.done(p.id, p.need_debug);
                         }
+                        if (call instanceof TL_phone.phoneCallRequested && VoIPService.isKnownCall(call.id)) {
+                            // a phone that was woken for a call can hear of it twice: over its connection and with the difference
+                            continue;
+                        }
                         if (call instanceof TL_phone.phoneCallRequested) {
                             if (call.date + callRingTimeout / 1000 < getConnectionsManager().getCurrentTime()) {
                                 if (BuildVars.LOGS_ENABLED) {

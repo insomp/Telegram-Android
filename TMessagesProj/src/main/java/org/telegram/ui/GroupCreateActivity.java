@@ -1319,9 +1319,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
                 return count;
             } else {
                 count = 0;
-                if (isCall) {
-                    createCallLinkRow = count++;
-                }
+                // no row for a call link: the server has no group calls
                 if (allowPremium) {
                     userTypesHeaderRow = firstSectionRow = count++;
                     premiumRow = count++;

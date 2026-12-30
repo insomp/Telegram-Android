@@ -463,6 +463,10 @@ public class VoIPPreNotificationService { // } extends Service implements AudioM
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.e("error on receivedCall: " + error);
                 }
+                if (VoIPService.callIShouldHavePutIntoIntent != null && VoIPService.callIShouldHavePutIntoIntent.id == call.id) {
+                    // it was over before it rang; otherwise every later call would be declined as busy
+                    VoIPService.callIShouldHavePutIntoIntent = null;
+                }
                 pendingVoIP = null;
                 pendingCall = null;
                 if (currentState != null) {

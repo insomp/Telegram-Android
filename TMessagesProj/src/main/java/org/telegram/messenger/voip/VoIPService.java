@@ -1042,6 +1042,14 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
         return null;
     }
 
+	/** Whether this call rings, or is on, already. */
+	public static boolean isKnownCall(long id) {
+		final VoIPService service = sharedInstance;
+		return service != null && service.privateCall != null && service.privateCall.id == id
+			|| callIShouldHavePutIntoIntent != null && callIShouldHavePutIntoIntent.id == id
+			|| VoIPPreNotificationService.pendingCall != null && VoIPPreNotificationService.pendingCall.id == id;
+	}
+
 	public static VoIPService getSharedInstance() {
 		return sharedInstance;
 	}
