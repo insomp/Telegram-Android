@@ -1031,7 +1031,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         if (files != null) {
             for (int a = 0; a < files.length; a++) {
                 File file = files[a];
-                if (file.isDirectory() && file.getName().equals("SparkChat")) {
+                if (file.isDirectory() && file.getName().equals("Sidelane")) {
                     checkDirectory(file);
                     continue;
                 }
@@ -1412,10 +1412,10 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
 
         ListItem fs;
         try {
-            File telegramPath = new File(ApplicationLoader.applicationContext.getExternalFilesDir(null), "SparkChat");
+            File telegramPath = new File(ApplicationLoader.applicationContext.getExternalFilesDir(null), "Sidelane");
             if (telegramPath.exists()) {
                 fs = new ListItem();
-                fs.title = "SparkChat";
+                fs.title = "Sidelane";
                 fs.subtitle = LocaleController.getString(R.string.AppFolderInfo);
                 fs.icon = R.drawable.files_folder;
                 fs.file = telegramPath;

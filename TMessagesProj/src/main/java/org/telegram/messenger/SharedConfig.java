@@ -1539,10 +1539,10 @@ public class SharedConfig {
     public static void checkSaveToGalleryFiles() {
         Utilities.globalQueue.postRunnable(() -> {
             try {
-                File telegramPath = new File(Environment.getExternalStorageDirectory(), "SparkChat");
-                File imagePath = new File(telegramPath, "SparkChat Images");
+                File telegramPath = new File(Environment.getExternalStorageDirectory(), "Sidelane");
+                File imagePath = new File(telegramPath, "Sidelane Images");
                 imagePath.mkdir();
-                File videoPath = new File(telegramPath, "SparkChat Video");
+                File videoPath = new File(telegramPath, "Sidelane Video");
                 videoPath.mkdir();
 
                 if (!BuildVars.NO_SCOPED_STORAGE) {

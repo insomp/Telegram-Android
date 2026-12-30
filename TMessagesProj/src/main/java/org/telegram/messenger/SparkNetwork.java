@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  */
 public final class SparkNetwork {
 
-    public static final String APP_NAME = "SparkChat";
+    public static final String APP_NAME = "Sidelane";
     public static final String DOMAIN = "chat.example.org";
     public static final String WEB_URL = "https://chat.example.org";
 

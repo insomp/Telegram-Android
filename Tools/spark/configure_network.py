@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the app for your own SparkChat server.
+"""Builds the app for your own Sidelane server.
 
     sparkd key > network.json          (on the server)
     Tools/spark/configure_network.py network.json

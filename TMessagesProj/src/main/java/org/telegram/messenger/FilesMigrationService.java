@@ -103,8 +103,8 @@ public class FilesMigrationService extends Service {
         }
 
         File newPath = ApplicationLoader.applicationContext.getExternalFilesDir(null);
-        File telegramPath = new File(newPath, "SparkChat");
-        File oldPath = new File(path, "SparkChat");
+        File telegramPath = new File(newPath, "Sidelane");
+        File oldPath = new File(path, "Sidelane");
 
         totalFilesCount = getFilesCount(oldPath);
 
@@ -210,7 +210,7 @@ public class FilesMigrationService extends Service {
                     }
                 }
             }
-            File oldDirectory = new File(path, "SparkChat");
+            File oldDirectory = new File(path, "Sidelane");
             hasOldFolder = oldDirectory.exists();
         }
         if (hasOldFolder) {
