@@ -2096,7 +2096,7 @@ public class ChatObject {
     }
 
     public static boolean isBoostSupported(TLRPC.Chat chat) {
-        return (isChannelAndNotMegaGroup(chat) || isMegagroup(chat)) && !isMonoForum(chat) && !false;
+        return false; // the server of this network has no boosts
     }
 
     public static boolean isBoosted(TLRPC.ChatFull chatFull) {
