@@ -1648,7 +1648,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                     recordItem.setVisibility(View.GONE);
                     screenItem.setVisibility(View.GONE);
                 } else {
-                    recordItem.setVisibility(View.VISIBLE);
+                    recordItem.setVisibility(call.recording ? View.VISIBLE : View.GONE); // the server records nothing
                 }
             }
             if (isConference()) {

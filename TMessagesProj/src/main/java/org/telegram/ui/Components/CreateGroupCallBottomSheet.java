@@ -4,8 +4,6 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.os.Build;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -45,7 +43,7 @@ public class CreateGroupCallBottomSheet extends BottomSheetWithRecyclerListView 
             HOLDER_TYPE_USER = 3;
 
     private static final int CONTENT_VIEWS_COUNT = 3;
-    private static final int CONTAINER_HEIGHT_DP = 120;
+    private static final int CONTAINER_HEIGHT_DP = 66;
 
     public static void show(ArrayList<TLRPC.Peer> peers, BaseFragment fragment, long dialogId, JoinCallAlert.JoinCallAlertDelegate joinCallDelegate) {
         if (peers.isEmpty()) {
@@ -64,7 +62,6 @@ public class CreateGroupCallBottomSheet extends BottomSheetWithRecyclerListView 
     private final boolean needSelector;
     private final boolean canRtmpStream;
     private final boolean isChannelOrGiga;
-    private boolean isScheduleSelected;
     private TLRPC.Peer selectedPeer;
     private TLRPC.InputPeer selectAfterDismiss;
     private final BaseFragment fragment;
@@ -106,35 +103,13 @@ public class CreateGroupCallBottomSheet extends BottomSheetWithRecyclerListView 
         );
         ThemeBind.textColor(startBtn, Theme.key_featuredStickers_buttonText);
         ThemeBind.selectorBackground(startBtn, Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(8), Theme.getColor(Theme.key_featuredStickers_addButton), ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_windowBackgroundWhite), 120)), ThemeBind.of(Theme.key_featuredStickers_addButton), ThemeBind.alpha(Theme.key_windowBackgroundWhite, 120));
-        containerView.addView(startBtn, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM, 16, 0, 16, 6 + 48 + 6));
+        containerView.addView(startBtn, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM, 16, 0, 16, 6));
 
-        TextView scheduleBtn = new TextView(context);
-        scheduleBtn.setGravity(Gravity.CENTER);
-        scheduleBtn.setEllipsize(TextUtils.TruncateAt.END);
-        scheduleBtn.setSingleLine(true);
-        scheduleBtn.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        scheduleBtn.setTypeface(AndroidUtilities.bold());
-        scheduleBtn.setText(isChannelOrGiga
-                ? LocaleController.formatString(R.string.VoipChannelScheduleVoiceChat)
-                : LocaleController.formatString(R.string.VoipGroupScheduleVoiceChat)
-        );
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            scheduleBtn.setLetterSpacing(0.025f);
-        }
-        ThemeBind.textColor(scheduleBtn, Theme.key_featuredStickers_addButton);
-        ThemeBind.selectorBackground(scheduleBtn, Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(8), Color.TRANSPARENT, ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_featuredStickers_addButton), 120)), null, ThemeBind.alpha(Theme.key_featuredStickers_addButton, 120));
-        containerView.addView(scheduleBtn, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM, 16, 0, 16, 6));
-
+        // The server has no scheduled calls.
         startBtn.setOnClickListener(view -> {
             selectAfterDismiss = MessagesController.getInstance(currentAccount).getInputPeer(MessageObject.getPeerId(selectedPeer));
             dismiss();
         });
-        scheduleBtn.setOnClickListener(view -> {
-            selectAfterDismiss = MessagesController.getInstance(currentAccount).getInputPeer(MessageObject.getPeerId(selectedPeer));
-            isScheduleSelected = true;
-            dismiss();
-        });
-
         recyclerListView.setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, AndroidUtilities.dp(CONTAINER_HEIGHT_DP));
         recyclerListView.setOnItemClickListener((view, position) -> {
             if (position <= CONTENT_VIEWS_COUNT) {
@@ -162,7 +137,7 @@ public class CreateGroupCallBottomSheet extends BottomSheetWithRecyclerListView 
     public void dismissInternal() {
         super.dismissInternal();
         if (selectAfterDismiss != null) {
-            joinCallDelegate.didSelectChat(selectAfterDismiss, chats.size() > 1, isScheduleSelected, false);
+            joinCallDelegate.didSelectChat(selectAfterDismiss, chats.size() > 1, false, false);
         }
     }
 

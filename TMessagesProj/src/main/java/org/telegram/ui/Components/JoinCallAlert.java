@@ -624,18 +624,7 @@ public class JoinCallAlert extends BottomSheet {
         if (currentType == TYPE_CREATE) {
             internalLayout.addView(doneButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 50, Gravity.LEFT | Gravity.TOP, 0, 0, 0, 0));
 
-            BottomSheetCell scheduleButton = new BottomSheetCell(context, true);
-            if (ChatObject.isChannelOrGiga(chat)) {
-                scheduleButton.setText(LocaleController.getString(R.string.VoipChannelScheduleVoiceChat), false);
-            } else {
-                scheduleButton.setText(LocaleController.getString(R.string.VoipGroupScheduleVoiceChat), false);
-            }
-            scheduleButton.background.setOnClickListener(v -> {
-                selectAfterDismiss = MessagesController.getInstance(currentAccount).getInputPeer(MessageObject.getPeerId(selectedPeer));
-                schedule = true;
-                dismiss();
-            });
-            internalLayout.addView(scheduleButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 50, Gravity.LEFT | Gravity.TOP, 0, 0, 0, 0));
+            // The server has no scheduled calls.
         } else {
             internalLayout.addView(doneButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 50, Gravity.LEFT | Gravity.BOTTOM, 0, 0, 0, 0));
         }

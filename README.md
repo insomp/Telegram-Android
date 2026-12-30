@@ -66,9 +66,10 @@ publish anything. After a new server key the app has to be built again.
 - Links to people are `https://<your domain>/<name>`. `t.me` links open in the browser, as they belong to another network.
 - The Huawei and HockeyApp builds are switched off in `settings.gradle`; they belong to Telegram's own accounts.
 
-The server supports signing in, profiles, contacts, search and one-to-one chats with media, and voice and video
-calls between two people if it has a relay (see the server's README). Menus for things it does not have
-(groups, channels, group calls, secret chats, stories, bots, stickers) are still in the app and answer with an error.
+The server supports signing in, profiles, contacts, search, one-to-one chats and groups with media, and voice and video
+calls between two people (if it has a relay) and in groups (see the server's README). Whoever runs the server can read messages and
+hear group calls; calls between two people are encrypted from phone to phone. Menus for things it does not have
+(channels, public groups, topics, reactions, polls, secret chats, stories, bots, stickers) are still in the app and answer with an error.
 
 The map of a location needs a Google Maps key of your own, limited to *Maps SDK for Android*. On GitHub, add it as the repository
 *secret* `MAPS_API_KEY`. On your own computer, run `MAPS_API_KEY=... python3 Tools/spark/set_maps_key.py` before you build.
