@@ -285,6 +285,11 @@ public class MessagesController extends BaseController implements NotificationCe
     private LongSparseLongArray updatesStartWaitTimeChannels = new LongSparseLongArray();
     private LongSparseIntArray channelsPts = new LongSparseIntArray();
     private LongSparseArray<Boolean> gettingDifferenceChannels = new LongSparseArray<>();
+
+    public boolean isGettingAnyDifference() {
+        return gettingDifference || gettingDifferenceChannels.size() != 0;
+    }
+
     private LongSparseArray<Boolean> gettingChatInviters = new LongSparseArray<>();
 
     private LongSparseArray<Boolean> gettingUnknownChannels = new LongSparseArray<>();

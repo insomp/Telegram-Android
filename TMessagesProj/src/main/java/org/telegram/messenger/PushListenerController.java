@@ -1578,11 +1578,14 @@ public class PushListenerController {
             if (!asked.await(10, TimeUnit.SECONDS)) {
                 return;
             }
-            while (isGettingDifference() && SystemClock.elapsedRealtime() < deadline) {
-                Thread.sleep(200);
+            // First comes the news of all chats, then that of each group which has some. The notifications are made on
+            // other threads after that.
+            for (int a = 0; a < 2; a++) {
+                while (isGettingDifference() && SystemClock.elapsedRealtime() < deadline) {
+                    Thread.sleep(200);
+                }
+                Thread.sleep(1500);
             }
-            // The notifications are made on other threads after that.
-            Thread.sleep(1500);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -1590,7 +1593,7 @@ public class PushListenerController {
 
     private static boolean isGettingDifference() {
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-            if (UserConfig.getInstance(a).isClientActivated() && MessagesController.getInstance(a).gettingDifference) {
+            if (UserConfig.getInstance(a).isClientActivated() && MessagesController.getInstance(a).isGettingAnyDifference()) {
                 return true;
             }
         }
