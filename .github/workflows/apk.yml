@@ -7,6 +7,7 @@
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
 #                        your own signing key. Without them the APK is signed with the key in this repository, which
 #                        everybody has: good for trying the app, not for publishing it.
+#   MAPS_API_KEY         your Google Maps key, for "Maps SDK for Android". Without it the map stays blank.
 name: Build APK
 
 on:
@@ -49,6 +50,16 @@ jobs:
             echo "::error::Set the repository variable SPARK_NETWORK_JSON to what 'sparkd key' prints."
             exit 1
           fi
+
+      - name: Your Google Maps key
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          if [ -z "$MAPS_API_KEY" ]; then
+            echo "::warning::No MAPS_API_KEY: the map of a location stays blank."
+            exit 0
+          fi
+          python3 Tools/spark/set_maps_key.py
 
       - name: Your signing key
         env:
