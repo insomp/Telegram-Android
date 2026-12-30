@@ -289,7 +289,7 @@ public class ThemeEditorView {
                 searchEditText.setSingleLine(true);
                 searchEditText.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
                 searchEditText.setHint(LocaleController.getString(R.string.Search));
-                searchEditText.setCursorColor(0xff50a8eb);
+                searchEditText.setCursorColor(0xff9b1c2e);
                 searchEditText.setCursorSize(AndroidUtilities.dp(20));
                 searchEditText.setCursorWidth(1.5f);
                 addView(searchEditText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 40, Gravity.LEFT | Gravity.TOP, 16 + 38, 9, 16 + 30, 0));

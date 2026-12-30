@@ -22,8 +22,8 @@ public class Stardust {
 
     private static final int HUES = 8, ALPHAS = 3, SIZES = 3;
     private static final int BUCKETS = SIZES * HUES * ALPHAS;
-    private static final int[] DARK = {0xFF5FB4FF, 0xFF38C6FF, 0xFF6FE0FF, 0xFFA6DCFF, 0xFF4FD8F0, 0xFF8FA6FF, 0xFF7EC8FF, 0xFFC4EEFF}; // cyan / light blue, a touch of blue; violet only as a rare accent
-    private static final int[] LIGHT = {0xFF178FE5, 0xFF298ACF, 0xFF1E88F0, 0xFF2196F0, 0xFF178FE5, 0xFF1B7FD6, 0xFF2A9CF2, 0xFF4FB2F5}; // accent blue family, lighter-blue glints
+    private static final int[] DARK = {0xFFE0506A, 0xFFF08A9C, 0xFFF6DDE1, 0xFFE8708A, 0xFFBA2A45, 0xFFF0A3B0, 0xFFE4607A, 0xFFF7F0F1}; // light shades of burgundy
+    private static final int[] LIGHT = {0xFF9B1C2E, 0xFFBA2A45, 0xFF7C1624, 0xFFA8243A, 0xFF9B1C2E, 0xFF8B1929, 0xFFBA2A45, 0xFFD05A70}; // the burgundy family, with lighter glints
 
     // [DUST-PLAIN-BLUE] solid bright-blue grains: no white cores, glints, sparkles or additive halo
     /** [DICT-NIGHT-HUE] a copy of the stock Night palette (to be re-hued for a chat theme) */

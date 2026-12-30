@@ -1,10 +1,10 @@
-# SparkChat for Android
+# Sidelane for Android
 
 A fork of [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) (13.4.6) for a messaging network of
 your own, where people sign in with the [Firo Spark Name](https://firo.org) they own. There are no phone numbers and no
 passwords. It talks only to the server you build it for (`sparkd`), never to Telegram's.
 
-Not made or endorsed by Telegram or by the Firo project. "SparkChat" and its icon are placeholders: change them freely.
+Not made or endorsed by Telegram or by the Firo project. To build it under another name, see "Making it yours".
 
 ## Signing in
 
@@ -42,6 +42,7 @@ publish anything. After a new server key the app has to be built again.
 |---|---|
 | Name | `app_name` in the server's configuration, then `configure_network.py` |
 | Icon and logo | `Tools/spark/make_brand.py` |
+| Colors | `ThemeColors.java`, `Theme.java` and `TMessagesProj/src/main/assets/*.attheme` |
 | Package id (`im.sidelane.messenger`) | `APP_PACKAGE` in `gradle.properties`, the three `google-services.json`, `res/values/spark.xml`, `res/xml/auth_menu.xml`, `BuildVars.isBetaApp` |
 
 ## What is different from Telegram
