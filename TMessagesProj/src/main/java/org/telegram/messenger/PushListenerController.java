@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 @Keep
 public class PushListenerController {
@@ -1545,6 +1546,55 @@ public class PushListenerController {
         if (BuildVars.DEBUG_VERSION) {
             FileLog.d("finished " + tag + " service, time = " + (SystemClock.elapsedRealtime() - receiveTime));
         }
+    }
+
+    /**
+     * The server sent, through Google, nothing but the request to wake up. Asks the server for what is new, over the
+     * app's own connection, which shows the notifications. Returns when that is done, as Android may freeze the app
+     * right after. Called on a thread of the push service, which has about 20 seconds.
+     */
+    public static void processWakeUp() {
+        final long deadline = SystemClock.elapsedRealtime() + 15000;
+        final CountDownLatch asked = new CountDownLatch(1);
+        AndroidUtilities.runOnUIThread(() -> {
+            ApplicationLoader.postInitApplication();
+            Utilities.stageQueue.postRunnable(() -> {
+                try {
+                    for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                        if (UserConfig.getInstance(a).isClientActivated()) {
+                            ConnectionsManager.onInternalPushReceived(a);
+                            ConnectionsManager.getInstance(a).resumeNetworkMaybe();
+                            MessagesController.getInstance(a).getDifference();
+                        }
+                    }
+                } catch (Throwable e) {
+                    FileLog.e(e);
+                } finally {
+                    asked.countDown();
+                }
+            });
+        });
+        try {
+            if (!asked.await(10, TimeUnit.SECONDS)) {
+                return;
+            }
+            while (isGettingDifference() && SystemClock.elapsedRealtime() < deadline) {
+                Thread.sleep(200);
+            }
+            // The notifications are made on other threads after that.
+            Thread.sleep(1500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static boolean isGettingDifference() {
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (UserConfig.getInstance(a).isClientActivated() && MessagesController.getInstance(a).gettingDifference) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String getReactedText(String loc_key, Object[] args) {

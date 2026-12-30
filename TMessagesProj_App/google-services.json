@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "100000000000",
-    "project_id": "not-used",
-    "storage_bucket": "not-used.appspot.com"
+    "project_number": "538033327275",
+    "project_id": "sidelane-push",
+    "storage_bucket": "sidelane-push.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:100000000000:android:0000000000000001",
+        "mobilesdk_app_id": "1:538033327275:android:f07d92c4995eddbf0f3bee",
         "android_client_info": {
           "package_name": "im.sidelane.messenger"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "not-used"
+          "current_key": "AIzaSyAgbaiVvYiD7QMCDoScSt6Is7i6AePqTmE"
         }
       ],
       "services": {

@@ -427,10 +427,15 @@ public class ApplicationLoader extends Application {
 
     private void initPushServices() {
         AndroidUtilities.runOnUIThread(() -> {
-            // The server does not use Google's push service: messages wake the app through its own connection
-            // (NotificationsService, "push connection" in tgnet), so that Google learns nothing about them.
-            SharedConfig.pushStringStatus = "__NO_GOOGLE_PLAY_SERVICES__";
-            PushListenerController.sendRegistrationToServer(getPushProvider().getPushType(), null);
+            // Google may wake the app when a message arrives (PushListenerController.processWakeUp); it learns nothing
+            // else. Where there is no Google, or it fails, the app's own connection does it (NotificationsService,
+            // "push connection" in tgnet).
+            if (getPushProvider().hasServices()) {
+                getPushProvider().onRequestPushToken();
+            } else {
+                SharedConfig.pushStringStatus = "__NO_GOOGLE_PLAY_SERVICES__";
+                PushListenerController.sendRegistrationToServer(getPushProvider().getPushType(), null);
+            }
         }, 1000);
     }
 

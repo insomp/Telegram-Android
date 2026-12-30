@@ -356,7 +356,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
     private boolean loadingUnreadDialogs;
     private boolean migratingDialogs;
-    public boolean gettingDifference;
+    public volatile boolean gettingDifference;
     private boolean getDifferenceFirstSync = true;
     public boolean updatingState;
     public boolean firstGettingTask;

@@ -50,8 +50,10 @@ publish anything. After a new server key the app has to be built again.
 - One server, whose address and key are in `jni/tgnet/SparkNetwork.h`. Telegram's servers, keys and address lookups are out.
 - `ui/SparkLoginActivity.java` replaces the phone-number login.
 - Names follow Firo's rule: 1 to 20 letters, digits, hyphens and dots. They are changed on the chain, not in the app.
-- Notifications come over the app's own connection. Google's push service and Telegram's Google project are not used. Android
-  shows this as a background connection; if messages arrive late, exempt the app from battery optimization.
+- Notifications come over the app's own connection, which Android shows as a background connection. If the server has a
+  `firebase_key`, Google also wakes the app when a message arrives. The wake-up is empty: the app fetches the message from your
+  server itself. For a Firebase project of your own, put your `google-services.json` in place of the three in this repository;
+  without one, exempt the app from battery optimization if messages arrive late.
 - Links to people are `https://<your domain>/<name>`. `t.me` links open in the browser, as they belong to another network.
 - The Huawei and HockeyApp builds are switched off in `settings.gradle`; they belong to Telegram's own accounts.
 
