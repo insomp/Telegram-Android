@@ -1976,7 +1976,8 @@ public class ChatObject {
     }
 
     public static boolean canSendAsPeers(TLRPC.Chat chat) {
-        return ChatObject.isChannel(chat) && (!chat.megagroup && chat.signatures && ChatObject.hasAdminRights(chat) && ChatObject.canWriteToChat(chat) || chat.megagroup && (ChatObject.isPublic(chat) || chat.has_geo || chat.has_link));
+        // Posts of a channel are always the channel's here.
+        return ChatObject.isChannel(chat) && (chat.megagroup && (ChatObject.isPublic(chat) || chat.has_geo || chat.has_link));
     }
 
     public static boolean isHiddenInCommunity(int currentAccount, long dialogId) {
@@ -2155,7 +2156,7 @@ public class ChatObject {
     }
 
     public static boolean canManageCalls(TLRPC.Chat chat) {
-        return canUserDoAction(chat, ACTION_MANAGE_CALLS);
+        return !isChannelAndNotMegaGroup(chat) && canUserDoAction(chat, ACTION_MANAGE_CALLS); // no live streams here
     }
 
     public static boolean canSendStickers(TLRPC.Chat chat) {

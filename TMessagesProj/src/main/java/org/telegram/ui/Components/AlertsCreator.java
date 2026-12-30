@@ -663,6 +663,12 @@ public class AlertsCreator {
                 case "USERNAME_OCCUPIED":
                     showSimpleAlert(fragment, LocaleController.getString(R.string.UsernameInUse));
                     break;
+                case "SPARK_NAME_TAKEN":
+                    showSimpleAlert(fragment, LocaleController.getString(R.string.ChannelNameIsSparkName));
+                    break;
+                case "SPARK_LOOKUP_FAILED":
+                    showSimpleAlert(fragment, LocaleController.getString(R.string.ChannelNameTryAgain));
+                    break;
                 default:
                     showSimpleAlert(fragment, LocaleController.getString(R.string.ErrorOccurred));
                     break;

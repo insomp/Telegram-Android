@@ -55,6 +55,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
@@ -869,7 +870,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 return;
             }
             if (fromChat.username != null) {
-                link = "@" + fromChat.username;
+                link = SparkNetwork.shownName(fromChat.username);
             } else if (chatFull.exported_invite != null) {
                 link = chatFull.exported_invite.link;
             } else {

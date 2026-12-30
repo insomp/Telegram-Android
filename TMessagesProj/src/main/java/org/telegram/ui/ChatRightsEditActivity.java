@@ -1395,16 +1395,8 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
                     channelEditMessagesRow = rowCount++;
                     channelDeleteMessagesRow = rowCount++;
                 }
-                channelStoriesRow = rowCount++;
-                if (channelStoriesExpanded) {
-                    channelPostStoriesRow = rowCount++;
-                    channelEditStoriesRow = rowCount++;
-                    channelDeleteStoriesRow = rowCount++;
-                }
-                manageDirectRow = rowCount++;
-                manageWelcomeRow = rowCount++;
+                // The server of this network has no stories, messages to channels, welcome messages and live streams.
                 addUsersRow = rowCount++;
-                startVoiceChatRow = rowCount++;
                 addAdminsRow = rowCount++;
                 banUsersRow = rowCount++;
                 /*

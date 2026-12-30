@@ -13196,10 +13196,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (currentChat.creator) {
                         otherItem.addColoredGap();
-                        otherItem.addSubItem(leave_group, R.drawable.msg_leave, getString(R.string.LeaveChannel));
+                        // Whoever owns a channel can only delete it, as nobody else could post there.
                         final ActionBarMenuSubItem deleteItem = otherItem.addSubItem(delete_group, R.drawable.msg_delete, getString(R.string.ChannelDelete));
                         deleteItem.setColorKeys(Theme.key_text_RedBold, Theme.key_text_RedRegular);
-                        leaveAction = true;
                     } else {
                         if (!currentChat.left && !currentChat.kicked) {
                             otherItem.addSubItem(leave_group, R.drawable.msg_leave, LocaleController.getString(R.string.LeaveChannel));

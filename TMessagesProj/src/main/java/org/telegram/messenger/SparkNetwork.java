@@ -3,6 +3,7 @@ package org.telegram.messenger;
 import android.net.Uri;
 import android.text.TextUtils;
 
+import java.util.ArrayList;
 import java.util.regex.Pattern;
 
 /**
@@ -28,6 +29,52 @@ public final class SparkNetwork {
     /** Whether a link with this host leads to people and chats of this network, as t.me does for Telegram's. */
     public static boolean isLinkHost(String host) {
         return DOMAIN.equalsIgnoreCase(host);
+    }
+
+    // Channels have names of their own, which are not Spark Names. The server puts this in front of them, so that a
+    // channel is never taken for the person of the same name, and links to it become DOMAIN/channel/name.
+    private static final String CHANNEL = "channel/";
+    private static final Pattern CHANNEL_NAME = Pattern.compile("(?=.*[A-Za-z])[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?");
+    public static final int CHANNEL_NAME_MIN = 3;
+    public static final int CHANNEL_NAME_MAX = 32;
+
+    /** Whether a username is that of a channel. */
+    public static boolean isChannelName(String username) {
+        return username != null && username.length() > CHANNEL.length() && username.regionMatches(true, 0, CHANNEL, 0, CHANNEL.length());
+    }
+
+    /** The name of a channel as people type it. */
+    public static String shortChannelName(String username) {
+        return isChannelName(username) ? username.substring(CHANNEL.length()) : username;
+    }
+
+    /** The username of the channel that has this name. */
+    public static String fullChannelName(String name) {
+        return TextUtils.isEmpty(name) || isChannelName(name) ? name : CHANNEL + name;
+    }
+
+    /** How a username is shown: with an @ if it is a person's. */
+    public static String shownName(String username) {
+        return isChannelName(username) ? username : "@" + username;
+    }
+
+    /** What comes before the name of a channel where it is typed. */
+    public static String channelLinkPrefix() {
+        return DOMAIN + "/" + CHANNEL;
+    }
+
+    /** Whether a name is made of the right letters for a channel. Its length is another matter. */
+    public static boolean isChannelNameText(String name) {
+        return CHANNEL_NAME.matcher(name).matches();
+    }
+
+    /** The parts of a link's path, with the name of a channel as one of them. */
+    public static ArrayList<String> pathOf(Uri link) {
+        final ArrayList<String> parts = new ArrayList<>(link.getPathSegments());
+        if (parts.size() > 1 && CHANNEL.regionMatches(true, 0, parts.get(0) + "/", 0, CHANNEL.length())) {
+            parts.set(0, CHANNEL + parts.remove(1));
+        }
+        return parts;
     }
 
     /** The name in what somebody typed, or null when it cannot be a Spark Name. */

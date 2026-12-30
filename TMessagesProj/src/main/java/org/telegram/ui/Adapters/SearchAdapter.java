@@ -29,6 +29,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
@@ -443,14 +444,14 @@ public class SearchAdapter extends RecyclerListView.SelectionAdapter {
                         try {
                             int index;
                             SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
-                            spannableStringBuilder.append("@");
-                            spannableStringBuilder.append(un);
+                            final int at = SparkNetwork.isChannelName(un) ? 0 : 1;
+                            spannableStringBuilder.append(SparkNetwork.shownName(un));
                             if (foundUserName != null && (index = AndroidUtilities.indexOfIgnoreCase(un, foundUserName)) != -1) {
                                 int len = foundUserName.length();
                                 if (index == 0) {
-                                    len++;
+                                    len += at;
                                 } else {
-                                    index++;
+                                    index += at;
                                 }
                                 spannableStringBuilder.setSpan(new ForegroundColorSpanThemable(Theme.key_windowBackgroundWhiteBlueText4), index, index + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                             }

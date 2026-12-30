@@ -1859,7 +1859,7 @@ public class LinkManager {
                     Matcher prefixMatcher = LaunchActivity.PREFIX_T_ME_PATTERN.matcher(host);
                     boolean isPrefix = prefixMatcher.find();
                     if (SparkNetwork.isLinkHost(host) || isPrefix) {
-                        ArrayList<String> segments = new ArrayList<>(uri.getPathSegments());
+                        ArrayList<String> segments = SparkNetwork.pathOf(uri);
                         if (segments.size() > 0 && segments.get(0).equals("s")) {
                             segments.remove(0);
                         }

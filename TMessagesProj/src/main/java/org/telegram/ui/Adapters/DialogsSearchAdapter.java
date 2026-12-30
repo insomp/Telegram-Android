@@ -43,6 +43,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
@@ -1881,15 +1882,15 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             }
                             try {
                                 SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
-                                spannableStringBuilder.append("@");
-                                spannableStringBuilder.append(un);
+                                final int at = SparkNetwork.isChannelName(un) ? 0 : 1;
+                                spannableStringBuilder.append(SparkNetwork.shownName(un));
                                 boolean hasMatch = (index = AndroidUtilities.indexOfIgnoreCase(un, foundUserName)) != -1;
                                 if (hasMatch) {
                                     int len = foundUserName.length();
                                     if (index == 0) {
-                                        len++;
+                                        len += at;
                                     } else {
-                                        index++;
+                                        index += at;
                                     }
                                     spannableStringBuilder.setSpan(new ForegroundColorSpanThemable(Theme.key_windowBackgroundWhiteBlueText4), index, index + len, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                                 }

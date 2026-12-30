@@ -53,6 +53,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
@@ -416,7 +417,7 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
         linkContainer.addView(publicContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 36, 23, 7, 23, 0));
 
         editText = new EditTextBoldCursor(context);
-        editText.setText(getMessagesController().linkPrefix + "/");
+        editText.setText(SparkNetwork.channelLinkPrefix());
         editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
         ThemeBind.hintTextColor(editText, Theme.key_windowBackgroundWhiteHintText);
         ThemeBind.textColor(editText, Theme.key_windowBackgroundWhiteBlackText);
@@ -652,6 +653,7 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
         saveContainer = new LinearLayout(context);
         saveContainer.setOrientation(LinearLayout.VERTICAL);
         linearLayout.addView(saveContainer);
+        saveContainer.setVisibility(View.GONE); // the server of this network does not have it
 
         saveHeaderCell = new HeaderCell(context, 23);
         saveHeaderCell.setHeight(46);
@@ -673,7 +675,7 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
 
         saveContainer.addView(saveRestrictInfoCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
-        String username = ChatObject.getPublicUsername(currentChat, true);
+        String username = SparkNetwork.shortChannelName(ChatObject.getPublicUsername(currentChat, true));
         if (!isPrivate && username != null) {
             ignoreTextChanges = true;
             usernameTextView.setText(username);
@@ -1198,7 +1200,7 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
         if (getParentActivity() == null) {
             return false;
         }
-        String wasUsername = ChatObject.getPublicUsername(currentChat, true);
+        String wasUsername = SparkNetwork.shortChannelName(ChatObject.getPublicUsername(currentChat, true));
         if (!isPrivate && ((wasUsername == null && usernameTextView.length() != 0) || (wasUsername != null && !wasUsername.equalsIgnoreCase(usernameTextView.getText().toString())))) {
             if (usernameTextView.length() != 0 && !lastNameAvailable) {
                 Vibrator v = (Vibrator) getParentActivity().getSystemService(Context.VIBRATOR_SERVICE);
@@ -1401,7 +1403,7 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
             linkContainer.setVisibility(View.VISIBLE);
             loadingAdminedCell.setVisibility(View.GONE);
             if (isChannel) {
-                typeInfoCell.setText(isPrivate ? LocaleController.getString(R.string.ChannelPrivateLinkHelp) : LocaleController.getString(R.string.ChannelUsernameHelp));
+                typeInfoCell.setText(isPrivate ? LocaleController.getString(R.string.ChannelPrivateLinkHelp) : LocaleController.getString(R.string.ChannelNameHelp));
                 headerCell.setText(isPrivate ? LocaleController.getString(R.string.ChannelInviteLinkTitle) : LocaleController.getString(R.string.ChannelLinkTitle));
             } else {
                 typeInfoCell.setText(isPrivate ? LocaleController.getString(R.string.MegaPrivateLinkHelp) : LocaleController.getString(R.string.MegaUsernameHelp));
@@ -1465,41 +1467,16 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
             }
         }
         lastNameAvailable = false;
-        if (name != null) {
-            if (name.startsWith("_") || name.endsWith("_")) {
-                checkTextView.setText(LocaleController.getString(R.string.LinkInvalid));
-                checkTextView.setTextColorByKey(Theme.key_text_RedRegular);
-                return false;
-            }
-            for (int a = 0; a < name.length(); a++) {
-                char ch = name.charAt(a);
-                if (a == 0 && ch >= '0' && ch <= '9') {
-                    if (isChannel) {
-                        checkTextView.setText(LocaleController.getString(R.string.LinkInvalidStartNumber));
-                    } else {
-                        checkTextView.setText(LocaleController.getString(R.string.LinkInvalidStartNumberMega));
-                    }
-                    checkTextView.setTextColorByKey(Theme.key_text_RedRegular);
-                    return false;
-                }
-                if (!(ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' || ch == '_')) {
-                    checkTextView.setText(LocaleController.getString(R.string.LinkInvalid));
-                    checkTextView.setTextColorByKey(Theme.key_text_RedRegular);
-                    return false;
-                }
-            }
+        final int wrong;
+        if (TextUtils.isEmpty(name) || name.length() < SparkNetwork.CHANNEL_NAME_MIN) {
+            wrong = R.string.ChannelNameShort;
+        } else if (name.length() > SparkNetwork.CHANNEL_NAME_MAX) {
+            wrong = R.string.LinkInvalidLong;
+        } else {
+            wrong = SparkNetwork.isChannelNameText(name) ? 0 : R.string.ChannelNameInvalid;
         }
-        if (name == null || name.length() < 4) {
-            if (isChannel) {
-                checkTextView.setText(LocaleController.getString(R.string.LinkInvalidShort));
-            } else {
-                checkTextView.setText(LocaleController.getString(R.string.LinkInvalidShortMega));
-            }
-            checkTextView.setTextColorByKey(Theme.key_text_RedRegular);
-            return false;
-        }
-        if (name.length() > 32) {
-            checkTextView.setText(LocaleController.getString(R.string.LinkInvalidLong));
+        if (wrong != 0) {
+            checkTextView.setText(LocaleController.getString(wrong));
             checkTextView.setTextColorByKey(Theme.key_text_RedRegular);
             return false;
         }
@@ -1519,16 +1496,9 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
                         checkTextView.setTextColorByKey(Theme.key_windowBackgroundWhiteGreenText);
                         lastNameAvailable = true;
                     } else {
-                        if (error != null && "USERNAME_INVALID".equals(error.text) && req.username.length() == 4) {
-                            checkTextView.setText(LocaleController.getString(R.string.UsernameInvalidShort));
+                        if (error != null && ("SPARK_NAME_TAKEN".equals(error.text) || "SPARK_LOOKUP_FAILED".equals(error.text) || error.text != null && error.text.startsWith("FLOOD_WAIT"))) {
+                            checkTextView.setText(LocaleController.getString("SPARK_NAME_TAKEN".equals(error.text) ? R.string.ChannelNameIsSparkName : R.string.ChannelNameTryAgain));
                             ThemeBind.textColor(checkTextView.getTextView(), Theme.key_text_RedRegular);
-                        } else if (error != null && "USERNAME_PURCHASE_AVAILABLE".equals(error.text)) {
-                            if (req.username.length() == 4) {
-                                checkTextView.setText(LocaleController.getString(R.string.UsernameInvalidShortPurchase));
-                            } else {
-                                checkTextView.setText(LocaleController.getString(R.string.UsernameInUsePurchase));
-                            }
-                            ThemeBind.textColor(checkTextView.getTextView(), Theme.key_windowBackgroundWhiteGrayText8);
                         } else if (error != null && "CHANNELS_ADMIN_PUBLIC_TOO_MUCH".equals(error.text)) {
                             canCreatePublic = false;
                             showPremiumIncreaseLimitDialog();

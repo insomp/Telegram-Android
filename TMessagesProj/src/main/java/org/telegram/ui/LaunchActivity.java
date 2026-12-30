@@ -2217,7 +2217,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                                 chatLinkSlug = path.substring(2);
                                             } else if (path.length() >= 1) {
                                                 botAppMaybe = null;
-                                                ArrayList<String> segments = new ArrayList<>(data.getPathSegments());
+                                                ArrayList<String> segments = SparkNetwork.pathOf(data);
                                                 if (segments.size() > 0 && segments.get(0).equals("s")) {
                                                     segments.remove(0);
                                                 }

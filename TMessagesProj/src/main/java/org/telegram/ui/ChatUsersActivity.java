@@ -558,13 +558,8 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                 loadingUserCellRow = rowCount++;
             }
             if (!transfer && ChatObject.isChannelAndNotMegaGroup(currentChat) && ChatObject.hasAdminRights(currentChat) && !isCommunity) {
-                signMessagesRow = rowCount++;
-                if (signatures) {
-                    signMessagesProfilesRow = rowCount++;
-                    signMessagesInfoRow = rowCount++;
-                } else {
-                    signMessagesInfoRow = rowCount++;
-                }
+                signMessagesRow = rowCount++; // with a name only, not with a profile
+                signMessagesInfoRow = rowCount++;
             }
         } else if (type == TYPE_USERS) {
             if (ChatObject.isChannel(currentChat)) {
@@ -3591,7 +3586,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                             privacyCell.setText(getString(R.string.GroupNotRestrictBoostersInfo));
                         }
                     } else if (position == signMessagesInfoRow) {
-                        privacyCell.setText(getString(signatures ? R.string.ChannelSignProfilesInfo : R.string.ChannelSignInfo));
+                        privacyCell.setText(getString(R.string.ChannelSignInfo));
                     }
                     break;
                 case 2:
