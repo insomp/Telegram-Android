@@ -17,6 +17,10 @@ Signing needs a recent Firo Core: the desktop wallet can do it since 0.14.17.2, 
 
 ## Building it
 
+Sidelane's Android release APK uses `im.sidelane.messenger` as its application ID (package name). Gradle reads this value
+from `APP_PACKAGE` in [gradle.properties](gradle.properties). If you change it for your own fork, update the files listed
+under [Making it yours](#making-it-yours).
+
 The app has to know your server's address and key. On the server, `sparkd key` prints both.
 
 **On GitHub, without installing anything.** In your fork, add the output of `sparkd key` as the repository *variable*
@@ -47,7 +51,7 @@ publish anything. After a new server key the app has to be built again.
 | Name | `app_name` in the server's configuration, then `configure_network.py` |
 | Icon and logo | `Tools/spark/make_brand.py` |
 | Colors | `ThemeColors.java`, `Theme.java` and `TMessagesProj/src/main/assets/*.attheme` |
-| Package id (`im.sidelane.messenger`) | `APP_PACKAGE` in `gradle.properties`, the three `google-services.json`, `res/values/spark.xml`, `res/xml/auth_menu.xml`, `BuildVars.isBetaApp` |
+| Application ID (`im.sidelane.messenger`) | `APP_PACKAGE` in `gradle.properties`, the three `google-services.json` files, `res/values/spark.xml`, `res/xml/auth_menu.xml`, `BuildVars.isBetaApp` |
 
 ## What is different from Telegram
 
@@ -56,8 +60,9 @@ publish anything. After a new server key the app has to be built again.
 - Names follow Firo's rule: 1 to 20 letters, digits, hyphens and dots. They are changed on the chain, not in the app.
 - Notifications come over the app's own connection, which Android shows as a background connection. If the server has a
   `firebase_key`, Google also wakes the app when a message arrives. The wake-up is empty: the app fetches the message from your
-  server itself. For a Firebase project of your own, put your `google-services.json` in place of the three in this repository;
-  without one, exempt the app from battery optimization if messages arrive late.
+  server itself. If you use your own Firebase project, register the Android app with the same package name as the release APK
+  (`im.sidelane.messenger` by default). Download `google-services.json` and replace all three copies in this repository.
+  If you build without Firebase and messages arrive late, exempt the app from battery optimization.
 - Links to people are `https://<your domain>/<name>`. `t.me` links open in the browser, as they belong to another network.
 - The Huawei and HockeyApp builds are switched off in `settings.gradle`; they belong to Telegram's own accounts.
 
