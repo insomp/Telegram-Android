@@ -217,8 +217,8 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
     private boolean forumTabs;
     private boolean forumSidebar;
 
-    // Discussions, suggested posts, colors, translation, topics, reactions, welcome messages and hidden history are not
-    // offered, as the server of this network does not have them.
+    // Suggested posts, colors, translation, welcome messages and hidden history are not offered, as the server of this
+    // network does not have them.
     private static final boolean EXTRAS = false;
 
     private boolean isChannel;
@@ -915,7 +915,7 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
                 });
             }
 
-            if (EXTRAS && ChatObject.isChannel(currentChat) && (isChannel && ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_CHANGE_INFO) || !isChannel && ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_PIN))) {
+            if (ChatObject.isChannel(currentChat) && (isChannel && ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_CHANGE_INFO) || !isChannel && ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_PIN))) {
                 linkedCell = new TextCell(context);
                 ThemeBind.selectorBackground(linkedCell, Theme.getSelectorDrawable(true), ThemeBind.of(Theme.key_windowBackgroundWhite), ThemeBind.of(Theme.key_listSelector));
                 typeEditContainer.addView(linkedCell, LayoutHelper.createLinear(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1099,7 +1099,7 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
 //                    signMessages = !signMessages;
 //                    ((TextCell) v).setChecked(signMessages);
 //                });
-            } else if (EXTRAS && currentChat.creator) {
+            } else if (currentChat.creator) {
                 forumsCell = new TextCell(context, 23, false, true, null);
                 ThemeBind.selectorBackground(forumsCell, Theme.getSelectorDrawable(true), ThemeBind.of(Theme.key_windowBackgroundWhite), ThemeBind.of(Theme.key_listSelector));
                 forumsCell.setTextAndCheckAndIcon((getString(R.string.ChannelTopics)), forum, R.drawable.msg_topics, false);
