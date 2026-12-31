@@ -12208,5 +12208,6 @@
     <string name="SparkLoginPasswordInfo">Your signature is right. This account is also protected with a password.</string>
     <string name="SparkPasswordHint">Hint: %1$s</string>
     <string name="SparkPasswordGoes">Your password will be removed in %1$s. After that, sign in again with your Spark Name.</string>
+    <string name="SparkErrorBanned">This account has been banned.</string>
     <string name="SparkErrorFirstName">Please enter a first name.</string>
 </resources>

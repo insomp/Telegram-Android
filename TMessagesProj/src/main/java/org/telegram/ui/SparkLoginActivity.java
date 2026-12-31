@@ -359,6 +359,8 @@ public class SparkLoginActivity extends BaseFragment {
                 return getString(R.string.SparkErrorSignature);
             case "SPARK_JOIN_CLOSED":
                 return getString(R.string.SparkErrorJoinClosed);
+            case "SPARK_BANNED":
+                return getString(R.string.SparkErrorBanned);
             case "PASSWORD_HASH_INVALID":
                 return getString(R.string.CheckPasswordWrong);
             case "PHONE_CODE_EXPIRED":
@@ -488,7 +490,7 @@ public class SparkLoginActivity extends BaseFragment {
             schedulePoll();
         } else {
             // Not yet, or no connection now.
-            if (error != null && ("SPARK_JOIN_CLOSED".equals(error.text) || "SPARK_NAME_NOT_FOUND".equals(error.text))) {
+            if (error != null && ("SPARK_JOIN_CLOSED".equals(error.text) || "SPARK_NAME_NOT_FOUND".equals(error.text) || "SPARK_BANNED".equals(error.text))) {
                 showError(error, null);
             }
             schedulePoll();
