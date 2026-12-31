@@ -1586,18 +1586,18 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                 p2pDetailRow = rowCount++;
             }
 
-            if (rulesType == PRIVACY_RULES_TYPE_PHOTO && (currentMinus.size() > 0 || currentType == TYPE_CONTACTS || currentType == TYPE_NOBODY)) {
+            if (SparkNetwork.PRIVACY_EXTRAS && rulesType == PRIVACY_RULES_TYPE_PHOTO && (currentMinus.size() > 0 || currentType == TYPE_CONTACTS || currentType == TYPE_NOBODY)) {
                 photoForRestRow = rowCount++;
                 if (avatarForRest != null) {
                     currentPhotoForRestRow = rowCount++;
                 }
                 photoForRestDescriptionRow = rowCount++;
             }
-            if (rulesType == PRIVACY_RULES_TYPE_LASTSEEN && (currentType != TYPE_EVERYBODY || currentMinus != null && !currentMinus.isEmpty())) {
+            if (SparkNetwork.PRIVACY_EXTRAS && rulesType == PRIVACY_RULES_TYPE_LASTSEEN && (currentType != TYPE_EVERYBODY || currentMinus != null && !currentMinus.isEmpty())) {
                 readRow = rowCount++;
                 readDetailRow = rowCount++;
             }
-            if (rulesType == PRIVACY_RULES_TYPE_LASTSEEN && !getMessagesController().premiumFeaturesBlocked()) {
+            if (SparkNetwork.PRIVACY_EXTRAS && rulesType == PRIVACY_RULES_TYPE_LASTSEEN && !getMessagesController().premiumFeaturesBlocked()) {
                 readPremiumRow = rowCount++;
                 readPremiumDetailRow = rowCount++;
             }

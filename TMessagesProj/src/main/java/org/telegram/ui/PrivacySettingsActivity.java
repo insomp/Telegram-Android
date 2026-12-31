@@ -48,6 +48,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
@@ -726,7 +727,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         rowCount = 0;
 
         securitySectionRow = rowCount++;
-        passwordRow = rowCount++;
+        passwordRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         autoDeleteMesages = rowCount++;
         passcodeRow = rowCount++;
         if (getMessagesController().config.settingsDisplayPasskeys.get() && Build.VERSION.SDK_INT >= 28 && BuildVars.SUPPORTS_PASSKEYS) {
@@ -749,23 +750,23 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         sessionsDetailRow = rowCount++;
 
         privacySectionRow = rowCount++;
-        phoneNumberRow = rowCount++;
+        phoneNumberRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         lastSeenRow = rowCount++;
         profilePhotoRow = rowCount++;
         forwardsRow = rowCount++;
         callsRow = rowCount++;
         groupsDetailRow = -1;
-        if (!getMessagesController().premiumFeaturesBlocked() || getUserConfig().isPremium()) {
+        if (SparkNetwork.PRIVACY_EXTRAS && (!getMessagesController().premiumFeaturesBlocked() || getUserConfig().isPremium())) {
             voicesRow = rowCount++;
             noncontactsRow = rowCount++;
         } else {
             voicesRow = -1;
             noncontactsRow = -1;
         }
-        birthdayRow = rowCount++;
-        giftsRow = rowCount++;
+        birthdayRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
+        giftsRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         bioRow = rowCount++;
-        musicRow = rowCount++;
+        musicRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         groupsRow = rowCount++;
         privacyShadowRow = rowCount++;
 
@@ -781,13 +782,13 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         advancedSectionRow = rowCount++;
         deleteAccountRow = rowCount++;
         deleteAccountDetailRow = rowCount++;
-        botsSectionRow = rowCount++;
-        if (getUserConfig().hasSecureData) {
+        botsSectionRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
+        if (SparkNetwork.PRIVACY_EXTRAS && getUserConfig().hasSecureData) {
             passportRow = rowCount++;
         } else {
             passportRow = -1;
         }
-        paymentsClearRow = rowCount++;
+        paymentsClearRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         if (!biometryBots.isEmpty()) {
             botsBiometryRow = rowCount++;
         } else {
@@ -800,17 +801,22 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         } else {
             webSessionsRow = -1;
             botsDetailRow = -1;
-            botsAndWebsitesShadowRow = rowCount++;
+            botsAndWebsitesShadowRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         }
-        contactsSectionRow = rowCount++;
-        contactsDeleteRow = rowCount++;
-        contactsSyncRow = rowCount++;
-        contactsSuggestRow = rowCount++;
-        contactsDetailRow = rowCount++;
-        secretSectionRow = rowCount++;
-        secretMapRow = rowCount++;
-        secretWebpageRow = rowCount++;
-        secretDetailRow = rowCount++;
+        if (SparkNetwork.PRIVACY_EXTRAS) {
+            contactsSectionRow = rowCount++;
+            contactsDeleteRow = rowCount++;
+            contactsSyncRow = rowCount++;
+            contactsSuggestRow = rowCount++;
+            contactsDetailRow = rowCount++;
+            secretSectionRow = rowCount++;
+            secretMapRow = rowCount++;
+            secretWebpageRow = rowCount++;
+            secretDetailRow = rowCount++;
+        } else {
+            contactsSectionRow = contactsDeleteRow = contactsSyncRow = contactsSuggestRow = contactsDetailRow = -1;
+            secretSectionRow = secretMapRow = secretWebpageRow = secretDetailRow = -1;
+        }
         if (listAdapter != null && notify) {
             listAdapter.notifyDataSetChanged();
         }
