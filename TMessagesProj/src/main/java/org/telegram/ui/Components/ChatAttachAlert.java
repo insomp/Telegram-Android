@@ -1537,7 +1537,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
     private boolean videosEnabled = true;
     private boolean musicEnabled = true;
     private boolean pollsEnabled = true;
-    private boolean todoEnabled = true;
+    private boolean todoEnabled = false; // the server has no checklists
     private boolean plainTextEnabled = true;
 
     public boolean restrictEphemeralMessageTypes;
@@ -2754,12 +2754,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 } else if (num == 5) {
                     if (!plainTextEnabled && checkCanRemoveRestrictionsByBoosts()) {
                         return;
-                    }
-                    if (Build.VERSION.SDK_INT >= 23 && plainTextEnabled) {
-                        if (getContext().checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-                            AndroidUtilities.findActivity(getContext()).requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, BasePermissionsActivity.REQUEST_CODE_ATTACH_CONTACT);
-                            return;
-                        }
                     }
                     openContactsLayout();
                 } else if (num == 6) {
@@ -7839,12 +7833,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 videosEnabled = ChatObject.canSendVideo(chat);
                 musicEnabled = ChatObject.canSendMusic(chat);
                 pollsEnabled = ChatObject.canSendPolls(chat);
-                todoEnabled = !ChatObject.isChannelAndNotMegaGroup(chat) && ChatObject.canSendPolls(chat);
                 plainTextEnabled = ChatObject.canSendPlain(chat);
                 documentsEnabled = ChatObject.canSendDocument(chat);
             } else {
-                pollsEnabled = UserObject.isBot(user) || UserObject.isUserSelf(user);
-                todoEnabled = !(baseFragment instanceof ChatActivity) || ((ChatActivity) baseFragment).getCurrentEncryptedChat() == null;
+                pollsEnabled = !(baseFragment instanceof ChatActivity) || ((ChatActivity) baseFragment).getCurrentEncryptedChat() == null;
             }
         }
 
@@ -8299,10 +8291,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
 //        }
     }
 
-    private static boolean checkContactsPermission(Context context) {
-        return Build.VERSION.SDK_INT < 23 || ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED;
-    }
-
     private static boolean isMoneyTabRecipient(TLRPC.User user) {
         return user != null
                 && !UserObject.isUserSelf(user)
@@ -8469,7 +8457,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                     } else if (position == contactButton) {
                         attachButton.setTextAndIcon(5, getString(R.string.AttachContact), GlassTabView.TabAnimation.CONTACTS);
                         attachButton.setTag(5);
-                        err = !checkContactsPermission(mContext);
                     } else if (position == quickRepliesButton) {
                         attachButton.setTextAndIcon(11, getString(R.string.AttachQuickReplies), GlassTabView.TabAnimation.REPLIES);
                         attachButton.setTag(11);

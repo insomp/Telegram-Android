@@ -3,6 +3,8 @@ package org.telegram.messenger;
 import android.net.Uri;
 import android.text.TextUtils;
 
+import org.telegram.tgnet.TLRPC;
+
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
@@ -17,6 +19,11 @@ public final class SparkNetwork {
     public static final String WEB_URL = "https://chat.example.org";
     /** Whether folders of chats can be shared with a link; the server has no such links. */
     public static final boolean FOLDER_LINKS = false;
+
+    /** Whether polls can have pictures, and answers that voters add; the server has only plain ones. */
+    public static final boolean POLL_EXTRAS = false;
+    /** Whether planned messages can repeat, and live locations can warn when somebody is near. */
+    public static final boolean REPEATS = false, PROXIMITY = false;
 
     /** Length of the signature that Firo Core makes for a Spark address, in hex. */
     public static final int SIGNATURE_LENGTH = 260;
@@ -58,6 +65,18 @@ public final class SparkNetwork {
     /** How a username is shown: with an @ if it is a person's. */
     public static String shownName(String username) {
         return isChannelName(username) ? username : "@" + username;
+    }
+
+    // Contacts that are passed on have the Spark Name, with its @, where Telegram has the phone number.
+
+    /** What stands for a person in a contact that is passed on, or null when they have no name. */
+    public static String contactOf(TLRPC.User user) {
+        final String name = UserObject.getPublicUsername(user);
+        return TextUtils.isEmpty(name) ? null : "@" + name;
+    }
+
+    public static boolean isContactName(String phone) {
+        return phone != null && phone.startsWith("@");
     }
 
     /** What comes before the name of a channel where it is typed. */

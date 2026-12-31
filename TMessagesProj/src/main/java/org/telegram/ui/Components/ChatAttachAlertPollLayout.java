@@ -52,6 +52,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
@@ -130,7 +131,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
 
     private boolean allowRevoting = true;
     private boolean shuffleOptions = true;
-    private boolean allowAddingOptions = true;
+    private boolean allowAddingOptions = SparkNetwork.POLL_EXTRAS;
 
     private int pollLimitDuration; // relative time
     private int pollLimitDeadline; // absolute time
@@ -294,7 +295,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
         if (quiz != null) {
             quizPoll = quiz;
             quizOnly = quizPoll;
-            allowAddingOptions = !quizPoll;
+            allowAddingOptions = !quizPoll && SparkNetwork.POLL_EXTRAS;
             allowRevoting = !quizPoll;
         }
         updateRows();
@@ -1270,7 +1271,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                 anonymousPoll = true;
             }
             poll2vMultipleRow = rowCount++;
-            if (!isChannel) {
+            if (!isChannel && SparkNetwork.POLL_EXTRAS) {
                 poll2vAllowAddingRow = rowCount++;
             } else {
                 allowAddingOptions = false;
@@ -1278,7 +1279,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
             poll2vAllowRevotingRow = rowCount++;
             poll2vShuffleRow = rowCount++;
             poll2vQuizRow = rowCount++;
-            if (isChannel) {
+            if (isChannel && SparkNetwork.POLL_EXTRAS) {
                 poll2vSubscribersOnlyRow.row = rowCount++;
                 poll2vLimitByCountryRow.row = rowCount++;
                 if (poll2vLimitByCountryRow.checked) {
@@ -2181,7 +2182,9 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                 textCell.setTag(1);
                 textCell.setTextAndHint(descriptionString != null ? descriptionString : "", getString(R.string.QuestionDescriptionHint), false);
                 textCell.setTag(null);
-                textCell.attachView.setAttachedMedia(attachedMedia.get(PollAttachedMediaPack.INDEX_DESCRIPTION), false);
+                if (textCell.attachView != null) {
+                    textCell.attachView.setAttachedMedia(attachedMedia.get(PollAttachedMediaPack.INDEX_DESCRIPTION), false);
+                }
                 setTextLeft(holder.itemView, holder.getAdapterPosition());
             } else if (viewType == VIEW_TYPE_ANSWER) {
                 int position = holder.getAdapterPosition();
@@ -2197,7 +2200,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                     parentAlert.showSoftInput(editText);
                     requestFieldFocusAtPosition = -1;
                 }
-                if (!todo) {
+                if (textCell.attachView != null) {
                     textCell.attachView.setAttachedMedia(attachedMedia.get(index), false);
                 }
                 setTextLeft(holder.itemView, position);
@@ -2206,7 +2209,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                 textCell.setTag(1);
                 textCell.setTextAndHint(solutionString != null ? solutionString : "", getString(R.string.AddAnExplanation), false);
                 textCell.setTag(null);
-                if (!todo) {
+                if (textCell.attachView != null) {
                     textCell.attachView.setAttachedMedia(attachedMedia.get(PollAttachedMediaPack.INDEX_EXPLANATION), false);
                 }
                 setTextLeft(holder.itemView, holder.getAdapterPosition());
@@ -2321,7 +2324,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                     };
 
                     if (viewType == VIEW_TYPE_INPUT_DESCRIPTION) {
-                        if (!todo) {
+                        if (!todo && SparkNetwork.POLL_EXTRAS) {
                             cell.setTextRight(98);
                             cell.addAttachView().setOnClickListener(v -> {
                                 openAttachOrReplaceMenuForOptions(PollAttachedMediaPack.INDEX_DESCRIPTION);
@@ -2409,7 +2412,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                         }
                     };
                     cell.createErrorTextView();
-                    if (!todo) {
+                    if (!todo && SparkNetwork.POLL_EXTRAS) {
                         cell.setTextRight(98);
                         cell.addAttachView().setOnClickListener(v -> {
                             openAttachOrReplaceMenuForOptions(PollAttachedMediaPack.INDEX_EXPLANATION);
@@ -2592,7 +2595,7 @@ public class ChatAttachAlertPollLayout extends ChatAttachAlert.AttachAlertLayout
                             return true;
                         }
                     };
-                    if (!todo) {
+                    if (!todo && SparkNetwork.POLL_EXTRAS) {
                         cell.setTextRight(140);
                         cell.addAttachView().setOnClickListener(v -> {
                             RecyclerView.ViewHolder holder = listView.findContainingViewHolder(cell);

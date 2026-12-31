@@ -83,6 +83,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.utils.CompassHeading;
@@ -707,7 +708,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         if (DialogObject.isChatDialog(dialogId)) {
             chat = getMessagesController().getChat(-dialogId);
         }
-        if (messageObject == null || !messageObject.isLiveLocation() || messageObject.isExpiredLiveLocation(getConnectionsManager().getCurrentTime()) || ChatObject.isChannel(chat) && !chat.megagroup) {
+        if (!SparkNetwork.PROXIMITY || messageObject == null || !messageObject.isLiveLocation() || messageObject.isExpiredLiveLocation(getConnectionsManager().getCurrentTime()) || ChatObject.isChannel(chat) && !chat.megagroup) {
             proximityButton.setVisibility(View.GONE);
             proximityButton.setImageResource(R.drawable.msg_location_alert);
         } else {

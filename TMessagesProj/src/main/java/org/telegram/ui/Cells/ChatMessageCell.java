@@ -138,6 +138,7 @@ import org.telegram.messenger.RichMessageLayout;
 import org.telegram.messenger.RichQuote;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
@@ -8442,7 +8443,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         phone = PhoneFormat.getInstance().format("+" + user.phone);
                     } else {
                         phone = MessageObject.getMedia(messageObject.messageOwner).phone_number;
-                        if (!TextUtils.isEmpty(phone)) {
+                        if (SparkNetwork.isContactName((String) phone)) {
+                            // shown as it is
+                        } else if (!TextUtils.isEmpty(phone)) {
                             phone = PhoneFormat.getInstance().format((String) phone);
                         } else {
                             phone = getString("NumberUnknown", R.string.NumberUnknown);

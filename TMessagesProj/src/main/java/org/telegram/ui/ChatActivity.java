@@ -35637,7 +35637,9 @@ public class ChatActivity extends BaseFragment implements
             case OPTION_ADD_CONTACT: {
                 Bundle args = new Bundle();
                 args.putLong("user_id", selectedObject.messageOwner.media.user_id);
-                args.putString("phone", selectedObject.messageOwner.media.phone_number);
+                if (!SparkNetwork.isContactName(selectedObject.messageOwner.media.phone_number)) {
+                    args.putString("phone", selectedObject.messageOwner.media.phone_number);
+                }
                 args.putBoolean("addContact", true);
                 presentFragment(new ContactAddActivity(args));
                 break;
@@ -37851,10 +37853,16 @@ public class ChatActivity extends BaseFragment implements
             args.putLong("user_id", user.id);
             args.putBoolean("show_add_to_contacts", true);
             args.putString("vcard", vcard);
-            args.putString("vcard_phone", phone);
+            if (!SparkNetwork.isContactName(phone)) {
+                args.putString("vcard_phone", phone);
+            }
             args.putString("vcard_first_name", first_name);
             args.putString("vcard_last_name", last_name);
             presentFragment(new ProfileActivity(args));
+            return;
+        }
+        if (SparkNetwork.isContactName(phone)) {
+            getMessagesController().openByUserName(phone.substring(1), this, 0);
             return;
         }
 
@@ -43534,7 +43542,9 @@ public class ChatActivity extends BaseFragment implements
 
                     Bundle args = new Bundle();
                     args.putLong("user_id", user.id);
-                    args.putString("phone", phone);
+                    if (!SparkNetwork.isContactName(MessageObject.getMedia(messageObject.messageOwner).phone_number)) {
+                        args.putString("phone", phone);
+                    }
                     args.putBoolean("addContact", true);
                     presentFragment(new ContactAddActivity(args));
                 }
@@ -47660,9 +47670,11 @@ public class ChatActivity extends BaseFragment implements
                             options.add(OPTION_COPY_PHONE_NUMBER);
                             icons.add(R.drawable.msg_copy);
                         }
-                        items.add(LocaleController.getString(R.string.Call));
-                        options.add(OPTION_CALL);
-                        icons.add(R.drawable.msg_callback);
+                        if (!SparkNetwork.isContactName(selectedObject.messageOwner.media.phone_number)) {
+                            items.add(LocaleController.getString(R.string.Call));
+                            options.add(OPTION_CALL);
+                            icons.add(R.drawable.msg_callback);
+                        }
                     }
                 } else if (type == 9) {
                     TLRPC.Document document = selectedObject.getDocument();
@@ -47851,9 +47863,11 @@ public class ChatActivity extends BaseFragment implements
                             options.add(OPTION_COPY_PHONE_NUMBER);
                             icons.add(R.drawable.msg_copy);
                         }
-                        items.add(LocaleController.getString(R.string.Call));
-                        options.add(OPTION_CALL);
-                        icons.add(R.drawable.msg_callback);
+                        if (!SparkNetwork.isContactName(selectedObject.messageOwner.media.phone_number)) {
+                            items.add(LocaleController.getString(R.string.Call));
+                            options.add(OPTION_CALL);
+                            icons.add(R.drawable.msg_callback);
+                        }
                     }
                 }
                 items.add(LocaleController.getString(chatMode == MODE_SAVED && threadMessageId != getUserConfig().getClientUserId() ? R.string.Remove : R.string.Delete));

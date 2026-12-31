@@ -14,8 +14,6 @@ import org.telegram.messenger.FileLog;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.net.Uri;
-import android.provider.ContactsContract;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -35,10 +33,10 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
-import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.messenger.utils.TextWatcherImpl;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -50,9 +48,9 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Objects;
 
 import me.vkryl.android.animator.BoolAnimator;
@@ -456,38 +454,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
 
             }
             if (object != null) {
-                if (!selectedContacts.isEmpty()) {
-                    addOrRemoveSelectedContact((UserCell) view, object);
-                    return;
-                }
-
-                ContactsController.Contact contact;
-                String firstName;
-                String lastName;
-                if (object instanceof ContactsController.Contact) {
-                    contact = (ContactsController.Contact) object;
-                    if (contact.user != null) {
-                        firstName = contact.user.first_name;
-                        lastName = contact.user.last_name;
-                    } else {
-                        firstName = contact.first_name;
-                        lastName = contact.last_name;
-                    }
-                } else {
-                    TLRPC.User user = (TLRPC.User) object;
-                    contact = new ContactsController.Contact();
-                    firstName = contact.first_name = user.first_name;
-                    lastName = contact.last_name = user.last_name;
-                    contact.phones.add(user.phone);
-                    contact.user = user;
-                }
-
-                PhonebookShareAlert phonebookShareAlert = new PhonebookShareAlert(parentAlert.baseFragment, contact, null, null, null, firstName, lastName, resourcesProvider);
-                phonebookShareAlert.setDelegate((user, notify, scheduleDate, effectId, invertMedia, payStars) -> {
-                    parentAlert.dismiss(true);
-                    delegate.didSelectContact(user, notify, scheduleDate, effectId, invertMedia, payStars);
-                });
-                phonebookShareAlert.show();
+                addOrRemoveSelectedContact((UserCell) view, object);
             }
         });
         listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -523,7 +490,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
     }
 
     public void addOrRemoveSelectedContact(UserCell cell, Object object) {
-        if (selectedContacts.isEmpty() && !multipleSelectionAllowed) {
+        if (!multipleSelectionAllowed && !selectedContacts.isEmpty() && !selectedContacts.containsKey(ListItemID.of(object))) {
             showErrorBox(LocaleController.formatString("AttachContactsSlowMode", R.string.AttachContactsSlowMode));
             return;
         }
@@ -562,131 +529,18 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
         new AlertDialog.Builder(getContext(), resourcesProvider).setTitle(LocaleController.getString(R.string.AppName)).setMessage(error).setPositiveButton(LocaleController.getString(R.string.OK), null).show();
     }
 
+    /** The person as they go into a contact, with the Spark Name in place of a phone number. */
     private TLRPC.User prepareContact(Object object) {
-        ContactsController.Contact contact;
-        String firstName;
-        String lastName;
-        if (object instanceof ContactsController.Contact) {
-            contact = (ContactsController.Contact) object;
-            if (contact.user != null) {
-                firstName = contact.user.first_name;
-                lastName = contact.user.last_name;
-            } else {
-                firstName = contact.first_name;
-                lastName = contact.last_name;
-            }
-        } else {
-            TLRPC.User user = (TLRPC.User) object;
-            contact = new ContactsController.Contact();
-            firstName = contact.first_name = user.first_name;
-            lastName = contact.last_name = user.last_name;
-            contact.phones.add(user.phone);
-            contact.user = user;
-        }
-
-        String name = ContactsController.formatName(firstName, lastName);
-        ArrayList<TLRPC.User> result = null;
-        ArrayList<AndroidUtilities.VcardItem> items = new ArrayList<>();
-        ArrayList<AndroidUtilities.VcardItem> phones = new ArrayList<>();
-        ArrayList<AndroidUtilities.VcardItem> other = new ArrayList<>();
-        ArrayList<TLRPC.RestrictionReason> vcard = null;
-        if (contact.key != null) {
-            Uri uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_VCARD_URI, contact.key);
-            result = AndroidUtilities.loadVCardFromStream(uri, parentAlert.currentAccount, true, items, name);
-        } else {
-            AndroidUtilities.VcardItem item = new AndroidUtilities.VcardItem();
-            item.type = 0;
-            item.vcardData.add(item.fullData = "TEL;MOBILE:+" + contact.user.phone);
-            phones.add(item);
-        }
-        TLRPC.User user = contact.user;
-        if (result != null) {
-            for (int a = 0; a < items.size(); a++) {
-                AndroidUtilities.VcardItem item = items.get(a);
-                if (item.type == 0) {
-                    boolean exists = false;
-                    for (int b = 0; b < phones.size(); b++) {
-                        if (phones.get(b).getValue(false).equals(item.getValue(false))) {
-                            exists = true;
-                            break;
-                        }
-                    }
-                    if (exists) {
-                        item.checked = false;
-                        continue;
-                    }
-                    phones.add(item);
-                } else {
-                    other.add(item);
-                }
-            }
-            if (!result.isEmpty()) {
-                TLRPC.User u = result.get(0);
-                vcard = u.restriction_reason;
-                if (TextUtils.isEmpty(firstName)) {
-                    firstName = u.first_name;
-                    lastName = u.last_name;
-                }
-            }
-        }
-
-        TLRPC.User currentUser = new TLRPC.TL_userContact_old2();
-
-        if (user != null) {
-            currentUser.id = user.id;
-            currentUser.access_hash = user.access_hash;
-            currentUser.photo = user.photo;
-            currentUser.status = user.status;
-            currentUser.first_name = user.first_name;
-            currentUser.last_name = user.last_name;
-            currentUser.phone = user.phone;
-            if (vcard != null) {
-                currentUser.restriction_reason = vcard;
-            }
-        } else {
-            currentUser.first_name = firstName;
-            currentUser.last_name = lastName;
-        }
-
-        StringBuilder builder;
-        if (!currentUser.restriction_reason.isEmpty()) {
-            builder = new StringBuilder(currentUser.restriction_reason.get(0).text);
-        } else {
-            builder = new StringBuilder(String.format(Locale.US, "BEGIN:VCARD\nVERSION:3.0\nFN:%1$s\nEND:VCARD", ContactsController.formatName(currentUser.first_name, currentUser.last_name)));
-        }
-        int idx = builder.lastIndexOf("END:VCARD");
-        if (idx >= 0) {
-            currentUser.phone = null;
-            for (int a = phones.size() - 1; a >= 0; a--) {
-                AndroidUtilities.VcardItem item = phones.get(a);
-                if (!item.checked) {
-                    continue;
-                }
-                if (currentUser.phone == null) {
-                    currentUser.phone = item.getValue(false);
-                }
-                for (int b = 0; b < item.vcardData.size(); b++) {
-                    builder.insert(idx, item.vcardData.get(b) + "\n");
-                }
-            }
-            for (int a = other.size() - 1; a >= 0; a--) {
-                AndroidUtilities.VcardItem item = other.get(a);
-                if (!item.checked) {
-                    continue;
-                }
-                for (int b = item.vcardData.size() - 1; b >= 0; b--) {
-                    builder.insert(idx, item.vcardData.get(b) + "\n");
-                }
-            }
-            currentUser.restriction_reason.clear();
-            TLRPC.RestrictionReason reason = new TLRPC.RestrictionReason();
-            reason.text = builder.toString();
-            reason.reason = "";
-            reason.platform = "";
-            currentUser.restriction_reason.add(reason);
-        }
-
-        return currentUser;
+        final TLRPC.User user = (TLRPC.User) object;
+        final TLRPC.User contact = new TLRPC.TL_userContact_old2();
+        contact.id = user.id;
+        contact.access_hash = user.access_hash;
+        contact.photo = user.photo;
+        contact.status = user.status;
+        contact.first_name = user.first_name;
+        contact.last_name = user.last_name;
+        contact.phone = SparkNetwork.contactOf(user);
+        return contact;
     }
 
     @Override
@@ -843,8 +697,22 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
         private int currentAccount = UserConfig.selectedAccount;
         private Context mContext;
 
+        private final ArrayList<TLRPC.User> people = new ArrayList<>();
+
         public ShareAdapter(Context context) {
             mContext = context;
+            loadPeople();
+        }
+
+        private void loadPeople() {
+            people.clear();
+            for (TLRPC.TL_contact contact : new ArrayList<>(ContactsController.getInstance(currentAccount).contacts)) {
+                final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
+                if (user != null && SparkNetwork.contactOf(user) != null) {
+                    people.add(user);
+                }
+            }
+            Collections.sort(people, (a, b) -> UserObject.getUserName(a).compareToIgnoreCase(UserObject.getUserName(b)));
         }
 
         public Object getItem(int section, int position) {
@@ -852,46 +720,22 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                 return null;
             }
             section--;
-            HashMap<String, ArrayList<Object>> usersSectionsDict = ContactsController.getInstance(currentAccount).phoneBookSectionsDict;
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
-            if (section < sortedUsersSectionsArray.size()) {
-                ArrayList<Object> arr = usersSectionsDict.get(sortedUsersSectionsArray.get(section));
-                if (position < arr.size()) {
-                    return arr.get(position);
-                }
-            }
-            return null;
+            return section == 0 && position >= 0 && position < people.size() ? people.get(position) : null;
         }
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder, int section, int row) {
-            if (section == 0 || section == getSectionCount() - 1) {
-                return false;
-            }
-            section--;
-            HashMap<String, ArrayList<Object>> usersSectionsDict = ContactsController.getInstance(currentAccount).phoneBookSectionsDict;
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
-            return row < usersSectionsDict.get(sortedUsersSectionsArray.get(section)).size();
+            return section == 1 && getSectionCount() == 3 && row < people.size();
         }
 
         @Override
         public int getSectionCount() {
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
-            return sortedUsersSectionsArray.size() + 2;
+            return people.isEmpty() ? 2 : 3;
         }
 
         @Override
         public int getCountForSection(int section) {
-            if (section == 0 || section == getSectionCount() - 1) {
-                return 1;
-            }
-            section--;
-            HashMap<String, ArrayList<Object>> usersSectionsDict = ContactsController.getInstance(currentAccount).phoneBookSectionsDict;
-            ArrayList<String> sortedUsersSectionsArray = ContactsController.getInstance(currentAccount).phoneBookSectionsArray;
-            if (section < sortedUsersSectionsArray.size()) {
-                return usersSectionsDict.get(sortedUsersSectionsArray.get(section)).size();
-            }
-            return 0;
+            return section == 0 || section == getSectionCount() - 1 ? 1 : people.size();
         }
 
         @Override
@@ -973,6 +817,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
 
         @Override
         public void notifyDataSetChanged() {
+            loadPeople();
             super.notifyDataSetChanged();
             updateEmptyView();
         }
@@ -1008,7 +853,6 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
         private void processSearch(final String query, final int searchId) {
             AndroidUtilities.runOnUIThread(() -> {
                 final int currentAccount = UserConfig.selectedAccount;
-                final ArrayList<ContactsController.Contact> contactsCopy = new ArrayList<>(ContactsController.getInstance(currentAccount).contactsBook.values());
                 final ArrayList<TLRPC.TL_contact> contactsCopy2 = new ArrayList<>(ContactsController.getInstance(currentAccount).contacts);
                 Utilities.searchQueue.postRunnable(() -> {
                     String search1 = query.trim().toLowerCase();
@@ -1029,58 +873,13 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
 
                     ArrayList<Object> resultArray = new ArrayList<>();
                     ArrayList<CharSequence> resultArrayNames = new ArrayList<>();
-                    LongSparseIntArray foundUids = new LongSparseIntArray();
-
-                    for (int a = 0; a < contactsCopy.size(); a++) {
-                        ContactsController.Contact contact = contactsCopy.get(a);
-                        String name = ContactsController.formatName(contact.first_name, contact.last_name).toLowerCase();
-                        String tName = LocaleController.getInstance().getTranslitString(name);
-                        String name2;
-                        String tName2;
-                        if (contact.user != null) {
-                            name2 = ContactsController.formatName(contact.user.first_name, contact.user.last_name).toLowerCase();
-                            tName2 = LocaleController.getInstance().getTranslitString(name);
-                        } else {
-                            name2 = null;
-                            tName2 = null;
-                        }
-                        if (name.equals(tName)) {
-                            tName = null;
-                        }
-
-                        int found = 0;
-                        String username;
-                        for (String q : search) {
-                            if (name2 != null && (name2.startsWith(q) || name2.contains(" " + q)) || tName2 != null && (tName2.startsWith(q) || tName2.contains(" " + q))) {
-                                found = 1;
-                            } else if (contact.user != null && (username = UserObject.getPublicUsername(contact.user)) != null && username.startsWith(q)) {
-                                found = 2;
-                            } else if (name.startsWith(q) || name.contains(" " + q) || tName != null && (tName.startsWith(q) || tName.contains(" " + q))) {
-                                found = 3;
-                            }
-                            if (found != 0 && (!contact.phones.isEmpty() || !contact.shortPhones.isEmpty())) {
-                                if (found == 3) {
-                                    resultArrayNames.add(AndroidUtilities.generateSearchName(contact.first_name, contact.last_name, q));
-                                } else if (found == 1) {
-                                    resultArrayNames.add(AndroidUtilities.generateSearchName(contact.user.first_name, contact.user.last_name, q));
-                                } else {
-                                    resultArrayNames.add(AndroidUtilities.generateSearchName("@" + UserObject.getPublicUsername(contact.user), null, "@" + q));
-                                }
-                                if (contact.user != null) {
-                                    foundUids.put(contact.user.id, 1);
-                                }
-                                resultArray.add(contact);
-                                break;
-                            }
-                        }
-                    }
 
                     for (int a = 0; a < contactsCopy2.size(); a++) {
                         TLRPC.TL_contact contact = contactsCopy2.get(a);
-                        if (foundUids.indexOfKey(contact.user_id) >= 0) {
+                        TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
+                        if (user == null || SparkNetwork.contactOf(user) == null) {
                             continue;
                         }
-                        TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(contact.user_id);
                         String name = ContactsController.formatName(user.first_name, user.last_name).toLowerCase();
                         String tName = LocaleController.getInstance().getTranslitString(name);
                         if (name.equals(tName)) {
@@ -1092,11 +891,11 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                         for (String q : search) {
                             if (name.startsWith(q) || name.contains(" " + q) || tName != null && (tName.startsWith(q) || tName.contains(" " + q))) {
                                 found = 1;
-                            } else if ((username = UserObject.getPublicUsername(user)) != null && username.startsWith(q)) {
+                            } else if ((username = UserObject.getPublicUsername(user)) != null && username.toLowerCase().startsWith(q)) {
                                 found = 2;
                             }
 
-                            if (found != 0 && user.phone != null) {
+                            if (found != 0) {
                                 if (found == 1) {
                                     resultArrayNames.add(AndroidUtilities.generateSearchName(user.first_name, user.last_name, q));
                                 } else {
@@ -1227,7 +1026,6 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
 
         themeDescriptions.add(new ThemeDescription(emptyView, ThemeDescription.FLAG_TEXTCOLOR, null, null, null, null, Theme.key_emptyListPlaceholder));
         themeDescriptions.add(new ThemeDescription(emptyView, ThemeDescription.FLAG_PROGRESSBAR, null, null, null, null, Theme.key_progressCircle));
-
 
 
         themeDescriptions.add(new ThemeDescription(listView, 0, new Class[]{UserCell.class}, new String[]{"nameTextView"}, null, null, null, Theme.key_dialogTextGray2));
