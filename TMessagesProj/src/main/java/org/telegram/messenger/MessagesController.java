@@ -1652,7 +1652,7 @@ public class MessagesController extends BaseController implements NotificationCe
         maxFolderPinnedDialogsCountPremium = mainPreferences.getInt("maxFolderPinnedDialogsCountPremium", 100);
         maxMessageLength = mainPreferences.getInt("maxMessageLength", 4096);
         maxCaptionLength = mainPreferences.getInt("maxCaptionLength", 1024);
-        mapProvider = mainPreferences.getInt("mapProvider", 0);
+        mapProvider = 2; // the pictures of maps come from the server of this network, never from Google or Yandex
         availableMapProviders = mainPreferences.getInt("availableMapProviders", 3);
         mapKey = mainPreferences.getString("pk", null);
         installReferer = mainPreferences.getString("installReferer", null);
@@ -3665,9 +3665,7 @@ public class MessagesController extends BaseController implements NotificationCe
             Theme.loadRemoteThemes(currentAccount, false);
             Theme.checkCurrentRemoteTheme(false);
 
-            if (config.static_maps_provider == null) {
-                config.static_maps_provider = "telegram";
-            }
+            config.static_maps_provider = "telegram"; // see mapProvider
 
             mapKey = null;
             mapProvider = 2;
