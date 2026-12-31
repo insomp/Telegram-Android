@@ -128,6 +128,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
@@ -3654,7 +3655,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                     i--;
                                 }
                             }
-                            hasShare = filter.isChatlist() || filter.neverShow.isEmpty() && (filter.flags & ~(MessagesController.DIALOG_FILTER_FLAG_CHATLIST | MessagesController.DIALOG_FILTER_FLAG_CHATLIST_ADMIN)) == 0;
+                            hasShare = SparkNetwork.FOLDER_LINKS && (filter.isChatlist() || filter.neverShow.isEmpty() && (filter.flags & ~(MessagesController.DIALOG_FILTER_FLAG_CHATLIST | MessagesController.DIALOG_FILTER_FLAG_CHATLIST_ADMIN)) == 0);
                             if (hasShare) {
                                 for (int i = 0; i < filter.alwaysShow.size(); ++i) {
                                     long did = filter.alwaysShow.get(i);

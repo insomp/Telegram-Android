@@ -99,7 +99,6 @@ import org.telegram.ui.Components.LoadingSpan;
 import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
 import org.telegram.ui.Components.RLottieDrawable;
 import org.telegram.ui.Components.RadialProgressView;
-import org.telegram.ui.Components.Reactions.ChatCustomReactionsEditActivity;
 import org.telegram.ui.Components.Reactions.ReactionsUtils;
 import org.telegram.ui.Components.SectionsScrollView;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
@@ -1229,15 +1228,12 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
             reactionsCell = new TextCell(context);
             ThemeBind.selectorBackground(reactionsCell, Theme.getSelectorDrawable(false), null, ThemeBind.of(Theme.key_listSelector));
             reactionsCell.setOnClickListener(v -> {
-                if (ChatObject.isChannelAndNotMegaGroup(currentChat)) {
-                    presentFragment(new ChatCustomReactionsEditActivity(chatId, info));
-                } else {
-                    Bundle args = new Bundle();
-                    args.putLong(ChatReactionsEditActivity.KEY_CHAT_ID, chatId);
-                    ChatReactionsEditActivity reactionsEditActivity = new ChatReactionsEditActivity(args);
-                    reactionsEditActivity.setInfo(info);
-                    presentFragment(reactionsEditActivity);
-                }
+                // The same screen for groups and channels: the other one is for custom emoji.
+                Bundle args = new Bundle();
+                args.putLong(ChatReactionsEditActivity.KEY_CHAT_ID, chatId);
+                ChatReactionsEditActivity reactionsEditActivity = new ChatReactionsEditActivity(args);
+                reactionsEditActivity.setInfo(info);
+                presentFragment(reactionsEditActivity);
             });
 
             if (EXTRAS && ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_MANAGE_WELCOME)) {
@@ -2479,7 +2475,7 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
                 }
                 adminCell.setTextAndIcon(getString("ChannelAdministrators", R.string.ChannelAdministrators), R.drawable.msg_admins, true);
             }
-            reactionsCell.setVisibility(EXTRAS && ChatObject.canChangeChatInfo(currentChat) ? View.VISIBLE : View.GONE);
+            reactionsCell.setVisibility(ChatObject.canChangeChatInfo(currentChat) ? View.VISIBLE : View.GONE);
             updateReactionsCell(animated);
             if (info == null || !ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_INVITE) || (!isPrivate && currentChat.creator)) {
                 inviteLinksCell.setVisibility(View.GONE);

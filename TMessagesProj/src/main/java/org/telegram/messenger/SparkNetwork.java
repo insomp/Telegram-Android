@@ -15,6 +15,8 @@ public final class SparkNetwork {
     public static final String APP_NAME = "Sidelane";
     public static final String DOMAIN = "chat.example.org";
     public static final String WEB_URL = "https://chat.example.org";
+    /** Whether folders of chats can be shared with a link; the server has no such links. */
+    public static final boolean FOLDER_LINKS = false;
 
     /** Length of the signature that Firo Core makes for a Spark address, in hex. */
     public static final int SIGNATURE_LENGTH = 260;
