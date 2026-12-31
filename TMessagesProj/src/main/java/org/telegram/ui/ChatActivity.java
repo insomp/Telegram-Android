@@ -44092,7 +44092,7 @@ public class ChatActivity extends BaseFragment implements
         } else if (ChatObject.getPublicUsername(currentChat) != null) {
             try {
                 if (publicMsgUrlPattern == null) {
-                    publicMsgUrlPattern = Pattern.compile("(https://)?" + Pattern.quote(SparkNetwork.DOMAIN) + "/((?:channel/)?[0-9a-zA-Z.-]+)/([0-9]+)/?([0-9]+)?");
+                    publicMsgUrlPattern = Pattern.compile("(https://)?" + Pattern.quote(SparkNetwork.DOMAIN) + "/((?:channel/|group/)?[0-9a-zA-Z.-]+)/([0-9]+)/?([0-9]+)?");
                     voiceChatUrlPattern = Pattern.compile("(https://)?" + Pattern.quote(SparkNetwork.DOMAIN) + "/([0-9a-zA-Z.-]+)\\?(voicechat+)");
                 }
                 Matcher matcher = publicMsgUrlPattern.matcher(urlFinal);

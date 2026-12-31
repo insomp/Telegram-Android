@@ -12190,9 +12190,10 @@
     <string name="SparkLoginStart">Start Messaging</string>
     <!-- Names of channels -->
     <string name="ChannelNameHelp">With a public link, everybody on this network can find, read and join your channel.\n\nYou can use a-z, 0-9, hyphens and dots, at least 3 characters. If the name is somebody\'s Spark Name, only that person can use it.</string>
-    <string name="ChannelNameShort">Channel names must have at least 3 characters.</string>
+    <string name="GroupNameHelp">With a public link, everybody on this network can find, read and join your group.\n\nYou can use a-z, 0-9, hyphens and dots, at least 3 characters. If the name is somebody\'s Spark Name, only that person can use it.</string>
+    <string name="ChannelNameShort">Names must have at least 3 characters.</string>
     <string name="ChannelNameInvalid">Use only a-z, 0-9, hyphens and dots, with at least one letter, and start and end with a letter or number.</string>
-    <string name="ChannelNameIsSparkName">This is somebody\'s Spark Name. Only they can use it for a channel.</string>
+    <string name="ChannelNameIsSparkName">This is somebody\'s Spark Name. Only they can use it here.</string>
     <string name="ChannelNameTryAgain">The name cannot be checked right now. Please try again in a minute.</string>
     <string name="SparkFindInfo">Enter the Spark Name of a person who uses this app.</string>
     <string name="SparkErrorFlood">Too many attempts. Please try again later.</string>

@@ -44,26 +44,39 @@ public final class SparkNetwork {
         return DOMAIN.equalsIgnoreCase(host);
     }
 
-    // Channels have names of their own, which are not Spark Names. The server puts this in front of them, so that a
-    // channel is never taken for the person of the same name, and links to it become DOMAIN/channel/name.
-    private static final String CHANNEL = "channel/";
+    // Channels and groups have names of their own, which are not Spark Names. The server puts one of these in front of
+    // them, so that they are never taken for the person of the same name, and links become DOMAIN/channel/name and
+    // DOMAIN/group/name.
+    private static final String CHANNEL = "channel/", GROUP = "group/";
     private static final Pattern CHANNEL_NAME = Pattern.compile("(?=.*[A-Za-z])[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?");
     public static final int CHANNEL_NAME_MIN = 3;
     public static final int CHANNEL_NAME_MAX = 32;
 
-    /** Whether a username is that of a channel. */
+    /** How long the part before the name of a channel or group is, 0 if this is another username. */
+    private static int prefixLength(String username) {
+        if (username != null) {
+            for (String prefix : new String[] {CHANNEL, GROUP}) {
+                if (username.length() > prefix.length() && username.regionMatches(true, 0, prefix, 0, prefix.length())) {
+                    return prefix.length();
+                }
+            }
+        }
+        return 0;
+    }
+
+    /** Whether a username is that of a channel or a group. */
     public static boolean isChannelName(String username) {
-        return username != null && username.length() > CHANNEL.length() && username.regionMatches(true, 0, CHANNEL, 0, CHANNEL.length());
+        return prefixLength(username) > 0;
     }
 
-    /** The name of a channel as people type it. */
+    /** The name of a channel or group as people type it. */
     public static String shortChannelName(String username) {
-        return isChannelName(username) ? username.substring(CHANNEL.length()) : username;
+        return isChannelName(username) ? username.substring(prefixLength(username)) : username;
     }
 
-    /** The username of the channel that has this name. */
-    public static String fullChannelName(String name) {
-        return TextUtils.isEmpty(name) || isChannelName(name) ? name : CHANNEL + name;
+    /** The username of the channel, or group, that has this name. */
+    public static String fullChannelName(String name, boolean group) {
+        return TextUtils.isEmpty(name) || isChannelName(name) ? name : (group ? GROUP : CHANNEL) + name;
     }
 
     /** How a username is shown: with an @ if it is a person's. */
@@ -96,9 +109,9 @@ public final class SparkNetwork {
         return phone != null && phone.startsWith("@");
     }
 
-    /** What comes before the name of a channel where it is typed. */
-    public static String channelLinkPrefix() {
-        return DOMAIN + "/" + CHANNEL;
+    /** What comes before the name of a channel, or group, where it is typed. */
+    public static String channelLinkPrefix(boolean group) {
+        return DOMAIN + "/" + (group ? GROUP : CHANNEL);
     }
 
     /** Whether a name is made of the right letters for a channel. Its length is another matter. */
@@ -106,11 +119,12 @@ public final class SparkNetwork {
         return CHANNEL_NAME.matcher(name).matches();
     }
 
-    /** The parts of a link's path, with the name of a channel as one of them. */
+    /** The parts of a link's path, with the name of a channel or group as one of them. */
     public static ArrayList<String> pathOf(Uri link) {
         final ArrayList<String> parts = new ArrayList<>(link.getPathSegments());
-        if (parts.size() > 1 && CHANNEL.regionMatches(true, 0, parts.get(0) + "/", 0, CHANNEL.length())) {
-            parts.set(0, CHANNEL + parts.remove(1));
+        if (parts.size() > 1 && isChannelName(parts.get(0) + "/" + parts.get(1))) {
+            final String name = parts.remove(1);
+            parts.set(0, parts.get(0) + "/" + name);
         }
         return parts;
     }

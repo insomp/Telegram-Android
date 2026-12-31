@@ -804,7 +804,7 @@ public class ChannelCreateActivity extends BaseFragment implements NotificationC
             linkContainer.addView(publicContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 36, 21, 7, 21, 0));
 
             editText = new EditTextBoldCursor(context);
-            editText.setText(SparkNetwork.channelLinkPrefix());
+            editText.setText(SparkNetwork.channelLinkPrefix(isGroup));
             editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
             ThemeBind.hintTextColor(editText, Theme.key_windowBackgroundWhiteHintText);
             ThemeBind.textColor(editText, Theme.key_windowBackgroundWhiteBlackText);

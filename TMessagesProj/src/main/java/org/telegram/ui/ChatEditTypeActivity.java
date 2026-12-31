@@ -417,7 +417,7 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
         linkContainer.addView(publicContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 36, 23, 7, 23, 0));
 
         editText = new EditTextBoldCursor(context);
-        editText.setText(SparkNetwork.channelLinkPrefix());
+        editText.setText(SparkNetwork.channelLinkPrefix(!isChannel));
         editText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
         ThemeBind.hintTextColor(editText, Theme.key_windowBackgroundWhiteHintText);
         ThemeBind.textColor(editText, Theme.key_windowBackgroundWhiteBlackText);
@@ -653,7 +653,6 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
         saveContainer = new LinearLayout(context);
         saveContainer.setOrientation(LinearLayout.VERTICAL);
         linearLayout.addView(saveContainer);
-        saveContainer.setVisibility(View.GONE); // the server of this network does not have it
 
         saveHeaderCell = new HeaderCell(context, 23);
         saveHeaderCell.setHeight(46);
@@ -1406,7 +1405,7 @@ public class ChatEditTypeActivity extends BaseFragment implements NotificationCe
                 typeInfoCell.setText(isPrivate ? LocaleController.getString(R.string.ChannelPrivateLinkHelp) : LocaleController.getString(R.string.ChannelNameHelp));
                 headerCell.setText(isPrivate ? LocaleController.getString(R.string.ChannelInviteLinkTitle) : LocaleController.getString(R.string.ChannelLinkTitle));
             } else {
-                typeInfoCell.setText(isPrivate ? LocaleController.getString(R.string.MegaPrivateLinkHelp) : LocaleController.getString(R.string.MegaUsernameHelp));
+                typeInfoCell.setText(isPrivate ? LocaleController.getString(R.string.MegaPrivateLinkHelp) : LocaleController.getString(R.string.GroupNameHelp));
                 headerCell.setText(isPrivate ? LocaleController.getString(R.string.ChannelInviteLinkTitle) : LocaleController.getString(R.string.ChannelLinkTitle));
             }
             publicContainer.setVisibility(isPrivate ? View.GONE : View.VISIBLE);

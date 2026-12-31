@@ -13654,7 +13654,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void updateChannelUserName(BaseFragment fragment, long chatId, String name, Runnable runnable, Runnable onError) {
-        final String userName = SparkNetwork.fullChannelName(name);
+        final String userName = SparkNetwork.fullChannelName(name, ChatObject.isMegagroup(getChat(chatId)));
         TLRPC.TL_channels_updateUsername req = new TLRPC.TL_channels_updateUsername();
         req.channel = getInputChannel(chatId);
         req.username = name;
