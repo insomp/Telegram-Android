@@ -583,7 +583,6 @@
     <string name="SmartNotificationsInfo">%1$d / %2$s</string>
     <string name="SmartNotificationsDisabled">사용 안 함</string>
     <string name="SecretWebPage">링크 미리보기</string>
-    <string name="SecretWebPageInfo">링크 미리보기는 Sidelane 서버에 생성됩니다. 회원님이 보내시는 그 어떠한 링크에 관한 데이터도 보관하지 않습니다.</string>
     <string name="SecretChat">비밀 대화</string>
     <string name="DirectShare">바로 공유</string>
     <string name="DirectShareInfo">안드로이드 공유 메뉴에 최근 대화방을 표시합니다</string>
@@ -797,13 +796,11 @@
     <string name="TwoStepVerification">2단계 인증</string>
     <string name="TwoStepVerificationTitle">2단계 인증</string>
     <string name="TwoStepVerificationPasswordSet">비밀번호가 설정되었습니다!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">이 비밀번호는 SMS로 코드를 받고서 새로운 기기에서 로그인할 때 필요합니다.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">설정으로 돌아가기</string>
     <string name="TwoStepVerificationPasswordReturnPassport">패스포트로 돌아가기</string>
     <string name="TwoStepVerificationSetPassword">비밀번호 설정</string>
     <string name="TwoStepVerificationShowPassword">비밀번호 보기</string>
     <string name="SetAdditionalPassword">추가 비밀번호 설정</string>
-    <string name="SetAdditionalPasswordInfo">새로운 기기에 로그인할 때 SMS로 받는 코드와 별개로 입력해야 하는 비밀번호를 설정하실 수 있습니다.</string>
     <string name="YourPassword">비밀번호</string>
     <string name="YourPasswordHeader">내 비밀번호</string>
     <string name="YourPasswordRemember">현재 계정이 2단계 인증으로 보호되어 있습니다.\n아직 비밀번호를 기억하고 계신가요?</string>
@@ -874,7 +871,6 @@
     <string name="PasswordEmailInvalid">이메일이 올바르지 않습니다. 다시 입력해 주세요.</string>
     <string name="RestorePasswordNoEmailTitle">죄송합니다</string>
     <string name="RestorePasswordNoEmailText">비밀번호를 설정할 때 복구 이메일을 등록하지 않았기에, 비밀번호를 기억해 내거나 계정을 초기화하시는 수밖에 없습니다.</string>
-    <string name="RestorePasswordNoEmailText2">비밀번호 설정시 복구 이메일을 제공하지 않았기 때문에, 기존 비밀번호를 기억해내거나 7일 후 비밀번호가 초기화될때까지 기다려주셔야 합니다.</string>
     <string name="RestorePasswordResetPasswordText">정말 2단계 인증 비밀번호를 초기화하겠습니까?</string>
     <string name="RestorePasswordResetPasswordOk">2단계 인증 비밀번호가 초기화되었습니다.</string>
     <string name="RestorePasswordResetAccount">계정 초기화</string>

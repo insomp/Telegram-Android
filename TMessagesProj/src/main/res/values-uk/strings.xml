@@ -96,13 +96,11 @@
     <string name="TwoStepVerification">Двоетапна перевірка</string>
     <string name="TwoStepVerificationTitle">Двоетапна перевірка</string>
     <string name="TwoStepVerificationPasswordSet">Пароль встановлено!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">Цей пароль запитуватиметься при вході з нового пристрою додатково до SMS-коду.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Повернутися в Налаштування</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Повернутися до Passport</string>
     <string name="TwoStepVerificationSetPassword">Встановити пароль</string>
     <string name="TwoStepVerificationShowPassword">Показати пароль</string>
     <string name="SetAdditionalPassword">Встановити додатковий пароль</string>
-    <string name="SetAdditionalPasswordInfo">Ви можете встановити пароль, який потрібно буде вводити при вході з нового пристрою на додачу до SMS-коду.</string>
     <string name="YourPassword">Ваш пароль</string>
     <string name="YourPasswordHeader">Ваш пароль</string>
     <string name="YourPasswordRemember">Ваш акаунт захищений двоетапною перевіркою. Ви памʼятаєте свій пароль?</string>
@@ -179,7 +177,6 @@
     <string name="PasswordEmailInvalid">Недопустима адреса е-пошти, спробуйте ще раз.</string>
     <string name="RestorePasswordNoEmailTitle">На жаль</string>
     <string name="RestorePasswordNoEmailText">Оскільки ви не встановили адресу е-пошти для відновлення пароля, вам залишилося або згадати пароль, або скинути акаунт.</string>
-    <string name="RestorePasswordNoEmailText2">Оскільки при встановленні пароля ви не вказали е-пошту для відновлення, вам залишається або згадати пароль, або зачекати 7 днів, після чого ваш пароль буде скинуто.</string>
     <string name="RestorePasswordResetPasswordText">Ви дійсно хочете скинути пароль двоетапної перевірки?</string>
     <string name="RestorePasswordResetPasswordOk">Пароль двоетапної перевірки скинуто.</string>
     <string name="RestorePasswordResetAccount">СКИНУТИ АКАУНТ</string>

@@ -83,13 +83,11 @@
     <string name="TwoStepVerification">Облачный пароль</string>
     <string name="TwoStepVerificationTitle">Облачный пароль</string>
     <string name="TwoStepVerificationPasswordSet">Пароль установлен</string>
-    <string name="TwoStepVerificationPasswordSetInfo">Этот пароль потребуется вводить при авторизации с нового устройства в дополнение к коду из SMS.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Вернуться к настройкам</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Вернуться к паспорту</string>
     <string name="TwoStepVerificationSetPassword">Задать пароль</string>
     <string name="TwoStepVerificationShowPassword">Показать пароль</string>
     <string name="SetAdditionalPassword">Установить дополнительный пароль</string>
-    <string name="SetAdditionalPasswordInfo">Вы можете установить пароль, который будет запрашиваться при входе с нового устройства в дополнение к коду из SMS.</string>
     <string name="YourPassword">Пароль</string>
     <string name="YourPasswordHeader">Пароль</string>
     <string name="YourPasswordRemember">Ваша учётная запись защищена двухэтапной аутентификацией.\nВы помните свой пароль?</string>
@@ -166,7 +164,6 @@
     <string name="PasswordEmailInvalid">Некорректный адрес электронной почты. Попробуйте ещё раз.</string>
     <string name="RestorePasswordNoEmailTitle">Сожалеем</string>
     <string name="RestorePasswordNoEmailText">Так как Вы не указали адрес электронной почты для восстановления пароля, то оставшиеся варианты — вспомнить пароль или сбросить аккаунт.</string>
-    <string name="RestorePasswordNoEmailText2">Так как Вы не указали адрес электронной почты для восстановления пароля, то оставшиеся варианты — вспомнить пароль или подождать 7 дней, чтобы сбросить его.</string>
     <string name="RestorePasswordResetPasswordText">Сбросить пароль для двухэтапной аутентификации?</string>
     <string name="RestorePasswordResetPasswordOk">Пароль для двухэтапной аутентификации был сброшен.</string>
     <string name="RestorePasswordResetAccount">СБРОС АККАУНТА</string>

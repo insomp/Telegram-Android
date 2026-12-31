@@ -2633,7 +2633,7 @@
     <string name="SmartNotificationsInfo">%1$d / %2$s</string>
     <string name="SmartNotificationsDisabled">Disabled</string>
     <string name="SecretWebPage">Link Previews</string>
-    <string name="SecretWebPageInfo">Link previews will be generated on Sidelane servers. We do not store data about the links you send.</string>
+    <string name="SecretWebPageInfo">Link previews will be generated on Sidelane servers. The server sees the address of the link for this.</string>
     <string name="SecretChat">Secret chats</string>
     <string name="DirectShare">Direct Share</string>
     <string name="DirectShareInfo">Show recent chats in Android share menu</string>
@@ -3440,13 +3440,13 @@
     <string name="TwoStepVerification">Two-Step Verification</string>
     <string name="TwoStepVerificationTitle">Two-Step Verification</string>
     <string name="TwoStepVerificationPasswordSet">Password Set!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">This password will be required when you log in on a new device in addition to the code you get in the SMS.</string>
+    <string name="TwoStepVerificationPasswordSetInfo">This password will be required when you log in on a new device in addition to the signature of your Spark Name.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Return to Settings</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Return to Passport</string>
     <string name="TwoStepVerificationSetPassword">Set Password</string>
     <string name="TwoStepVerificationShowPassword">Show password</string>
     <string name="SetAdditionalPassword">Set Additional Password</string>
-    <string name="SetAdditionalPasswordInfo">You can set a password that will be required when you log in on a new device in addition to the code you get in the SMS.</string>
+    <string name="SetAdditionalPasswordInfo">You can set a password that will be required when you log in on a new device in addition to the signature of your Spark Name.</string>
     <string name="YourPassword">Your Password</string>
     <string name="YourPasswordHeader">Your password</string>
     <string name="YourPasswordRemember">Your account is protected by 2-Step Verification.\nDo you still remember your password?</string>
@@ -3519,7 +3519,7 @@
     <string name="PasswordEmailInvalid">Invalid email address. Please check that you\'ve entered it correctly and try again.</string>
     <string name="RestorePasswordNoEmailTitle">Sorry</string>
     <string name="RestorePasswordNoEmailText">Since you didn\'t provide a recovery email when setting up your password, your remaining options are either to remember your password or to reset your account.</string>
-    <string name="RestorePasswordNoEmailText2">Since you didn’t provide a recovery email when setting up your password, your remaining options are either to remember your password or wait 7 days until your password is reset.</string>
+    <string name="RestorePasswordNoEmailText2">If you cannot remember your password, it can be removed after 7 days. Your other devices are told, and can cancel it.</string>
     <string name="RestorePasswordResetPasswordText">Are you sure you want to reset your 2-Step Verification password?</string>
     <string name="RestorePasswordResetPasswordOk">Your 2-Step Verification password was reset.</string>
     <string name="RestorePasswordResetAccount">RESET ACCOUNT</string>
@@ -12176,7 +12176,7 @@
     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
     <string name="AdsInfoCompactButton">Launch your Ad</string>
     <!-- Signing in, SparkLoginActivity -->
-    <string name="SparkLoginAbout">Sign in with the Firo Spark Name you own. No phone number and no password.</string>
+    <string name="SparkLoginAbout">Sign in with the Firo Spark Name you own. No phone number needed.</string>
     <string name="SparkName">Spark Name</string>
     <string name="SparkLoginNoName">No Spark Name yet? Register one in Firo Core, on the Spark Names tab.</string>
     <string name="SparkLoginOnComputer">Sign with your wallet</string>
@@ -12205,5 +12205,8 @@
     <string name="SparkErrorJoinClosed">This server is not open to new accounts.</string>
     <string name="SparkErrorExpired">The code has expired. Please start again.</string>
     <string name="SparkErrorConnection">The server gave no usable answer. Check your connection and try again.</string>
+    <string name="SparkLoginPasswordInfo">Your signature is right. This account is also protected with a password.</string>
+    <string name="SparkPasswordHint">Hint: %1$s</string>
+    <string name="SparkPasswordGoes">Your password will be removed in %1$s. After that, sign in again with your Spark Name.</string>
     <string name="SparkErrorFirstName">Please enter a first name.</string>
 </resources>

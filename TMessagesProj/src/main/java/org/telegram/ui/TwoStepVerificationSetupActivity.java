@@ -1621,21 +1621,9 @@ public class TwoStepVerificationSetupActivity extends BaseFragment {
     }
 
     private void onHintDone() {
-        if (!currentPassword.has_recovery) {
-            TwoStepVerificationSetupActivity fragment = new TwoStepVerificationSetupActivity(currentAccount, TYPE_ENTER_EMAIL, currentPassword);
-            fragment.fromRegistration = fromRegistration;
-            fragment.setCurrentPasswordParams(currentPasswordHash, currentSecretId, currentSecret, emailOnly);
-            fragment.firstPassword = firstPassword;
-            fragment.hint = hint;
-            fragment.fragmentsToClose.addAll(fragmentsToClose);
-            fragment.fragmentsToClose.add(this);
-            fragment.closeAfterSet = closeAfterSet;
-            fragment.setBlockingAlert(otherwiseReloginDays);
-            presentFragment(fragment);
-        } else {
-            email = "";
-            setNewPassword(false);
-        }
+        // No step for a recovery email: this network has no mail.
+        email = "";
+        setNewPassword(false);
     }
 
     private void showDoneButton(boolean show) {

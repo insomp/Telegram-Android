@@ -727,7 +727,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         rowCount = 0;
 
         securitySectionRow = rowCount++;
-        passwordRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
+        passwordRow = rowCount++;
         autoDeleteMesages = rowCount++;
         passcodeRow = rowCount++;
         if (getMessagesController().config.settingsDisplayPasskeys.get() && Build.VERSION.SDK_INT >= 28 && BuildVars.SUPPORTS_PASSKEYS) {
@@ -809,14 +809,13 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
             contactsSyncRow = rowCount++;
             contactsSuggestRow = rowCount++;
             contactsDetailRow = rowCount++;
-            secretSectionRow = rowCount++;
-            secretMapRow = rowCount++;
-            secretWebpageRow = rowCount++;
-            secretDetailRow = rowCount++;
         } else {
             contactsSectionRow = contactsDeleteRow = contactsSyncRow = contactsSuggestRow = contactsDetailRow = -1;
-            secretSectionRow = secretMapRow = secretWebpageRow = secretDetailRow = -1;
         }
+        secretSectionRow = rowCount++;
+        secretMapRow = rowCount++;
+        secretWebpageRow = rowCount++;
+        secretDetailRow = rowCount++;
         if (listAdapter != null && notify) {
             listAdapter.notifyDataSetChanged();
         }

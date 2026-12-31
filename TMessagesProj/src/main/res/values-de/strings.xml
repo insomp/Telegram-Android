@@ -528,7 +528,6 @@
     <string name="SmartNotificationsInfo">%1$d / %2$s</string>
     <string name="SmartNotificationsDisabled">Deaktiviert</string>
     <string name="SecretWebPage">Linkvorschau</string>
-    <string name="SecretWebPageInfo">Die Linkvorschau wird auf den Servern von Sidelane generiert. Wir speichern keine Daten über die von dir gesendeten Links.</string>
     <string name="SecretChat">Geheime Chats</string>
     <string name="DirectShare">Direktes Teilen</string>
     <string name="DirectShareInfo">Letzte Chats im Teilen-Menü anzeigen</string>
@@ -933,13 +932,11 @@
     <string name="TwoStepVerification">Zweistufige Bestätigung</string>
     <string name="TwoStepVerificationTitle">Zweistufige Bestätigung</string>
     <string name="TwoStepVerificationPasswordSet">Passwort festgelegt!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">Du benötigt dieses Passwort neben dem Code, der dir per SMS geschickt wird, sobald du dich mit einem neuen Gerät anmeldest.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Zurück zu Einstellungen</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Zurück zu Passport</string>
     <string name="TwoStepVerificationSetPassword">Passwort festlegen</string>
     <string name="TwoStepVerificationShowPassword">Passwort anzeigen</string>
     <string name="SetAdditionalPassword">Zusätzliches Passwort festlegen</string>
-    <string name="SetAdditionalPasswordInfo">Hier kannst du ein eigenes Passwort festlegen, um dich an einem neuen Gerät anzumelden, zusätzlich zum Code, der per SMS kommt.</string>
     <string name="YourPassword">Dein Passwort</string>
     <string name="YourPasswordHeader">Dein Passwort</string>
     <string name="YourPasswordRemember">Dein Konto ist mit der zweistufigen Bestätigung (Cloud Passwort) geschützt. Erinnerst du dich noch an dein Passwort?</string>
@@ -1010,7 +1007,6 @@
     <string name="PasswordEmailInvalid">Ungültige E-Mail-Adresse. Bitte prüfe, ob du sie richtig eingetippt hast und versuche es erneut.</string>
     <string name="RestorePasswordNoEmailTitle">Tut uns leid</string>
     <string name="RestorePasswordNoEmailText">Da du für diesen Fall keine E-Mail-Adresse hinterlegt hast, kannst du nur noch hoffen, dass dir dein Passwort wieder einfällt oder du musst dein Sidelane-Konto zurückzusetzen.</string>
-    <string name="RestorePasswordNoEmailText2">Da du bei der Einrichtung deines Passwortes keine E-Mail-Adresse für die Wiederherstellung angegeben hattest, kannst du nur hoffen, dass dir dein Passwort wieder einfällt oder du wartest 7 Tage, bis dein Passwort zurückgesetzt wird.</string>
     <string name="RestorePasswordResetPasswordText">Wirklich das Passwort der zweistufigen Bestätigung zurücksetzen?</string>
     <string name="RestorePasswordResetPasswordOk">Dein Passwort für die zweistufige Bestätigung wurde zurückgesetzt.</string>
     <string name="RestorePasswordResetAccount">KONTO ZURÜCKSETZEN</string>

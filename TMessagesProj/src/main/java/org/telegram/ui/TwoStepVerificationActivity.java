@@ -774,12 +774,7 @@ public class TwoStepVerificationActivity extends BaseFragment implements Notific
             if (currentPassword.has_password) {
                 changePasswordRow = rowCount++;
                 turnPasswordOffRow = rowCount++;
-                emailRow = rowCount;
-                if (currentPassword.has_recovery) {
-                    changeRecoveryEmailRow = rowCount++;
-                } else {
-                    setRecoveryEmailRow = rowCount++;
-                }
+                // No row for a recovery email: this network has no mail.
                 passwordEnabledDetailRow = rowCount++;
             } else {
                 setPasswordRow = rowCount++;

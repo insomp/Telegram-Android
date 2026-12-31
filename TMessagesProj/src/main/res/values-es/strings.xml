@@ -546,7 +546,6 @@
     <string name="SmartNotificationsInfo">%1$d / %2$s</string>
     <string name="SmartNotificationsDisabled">Desactivar</string>
     <string name="SecretWebPage">Vista previa de enlaces</string>
-    <string name="SecretWebPageInfo">Las vistas previas de enlaces serán generadas en los servidores de Sidelane. No almacenamos datos sobre los enlaces que envías.</string>
     <string name="SecretChat">Chats secretos</string>
     <string name="DirectShare">Direct Share</string>
     <string name="DirectShareInfo">Chats recientes al compartir en Android</string>
@@ -816,13 +815,11 @@
     <string name="TwoStepVerification">Verificación en dos pasos</string>
     <string name="TwoStepVerificationTitle">Verificación en dos pasos</string>
     <string name="TwoStepVerificationPasswordSet">¡Contraseña establecida!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">Esta contraseña se te solicitará al iniciar sesión en un nuevo dispositivo, además del código recibido por SMS.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Volver a Ajustes</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Volver a Passport</string>
     <string name="TwoStepVerificationSetPassword">Crear contraseña</string>
     <string name="TwoStepVerificationShowPassword">Mostrar contraseña</string>
     <string name="SetAdditionalPassword">Poner contraseña adicional</string>
-    <string name="SetAdditionalPasswordInfo">Puedes poner una contraseña que se te solicitará al iniciar sesión en un nuevo dispositivo, además del código que recibes por SMS.</string>
     <string name="YourPassword">Tu contraseña</string>
     <string name="YourPasswordHeader">Tu contraseña</string>
     <string name="YourPasswordRemember">Tu cuenta está protegida por la verificación en dos pasos.\n¿Aún recuerdas tu contraseña?</string>
@@ -893,7 +890,6 @@
     <string name="PasswordEmailInvalid">Dirección de correo inválida. Por favor, reinténtalo.</string>
     <string name="RestorePasswordNoEmailTitle">Lo sentimos</string>
     <string name="RestorePasswordNoEmailText">Como no estableciste un correo de recuperación cuando configuraste tu contraseña, las opciones restantes son recordar tu contraseña o restablecer tu cuenta.</string>
-    <string name="RestorePasswordNoEmailText2">Como no estableciste un correo de recuperación cuando configuraste tu contraseña, las opciones restantes son recordar tu contraseña o esperar 7 días hasta que tu contraseña sea restablecida.</string>
     <string name="RestorePasswordResetPasswordText">¿Quieres restablecer tu contraseña de la verificación en dos pasos?</string>
     <string name="RestorePasswordResetPasswordOk">Tu contraseña de la verificación en dos pasos fue restablecida.</string>
     <string name="RestorePasswordResetAccount">RESTABLECER CUENTA</string>

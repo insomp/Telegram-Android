@@ -583,7 +583,6 @@
     <string name="SmartNotificationsInfo">%1$d / %2$s</string>
     <string name="SmartNotificationsDisabled">Uitgeschakeld</string>
     <string name="SecretWebPage">Voorbeelden van links</string>
-    <string name="SecretWebPageInfo">Voorbeelden van links worden op de Sidelane-servers gegenereerd. We slaan geen informatie op over de links die je verstuurt.</string>
     <string name="SecretChat">Geheime chats</string>
     <string name="DirectShare">Snel delen</string>
     <string name="DirectShareInfo">Recente chats in snel delen weergeven</string>
@@ -743,13 +742,11 @@
     <string name="TwoStepVerification">Tweestapsverificatie</string>
     <string name="TwoStepVerificationTitle">Tweestapsverificatie</string>
     <string name="TwoStepVerificationPasswordSet">Wachtwoord ingesteld!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">Wanneer je op een nieuw apparaat inlogt, zal dit wachtwoord nodig zijn naast de code die je via SMS ontvangt.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Terug naar instellingen</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Terug naar Passport</string>
     <string name="TwoStepVerificationSetPassword">Wachtwoord instellen</string>
     <string name="TwoStepVerificationShowPassword">Wachtwoord weergeven</string>
     <string name="SetAdditionalPassword">Extra wachtwoord instellen</string>
-    <string name="SetAdditionalPasswordInfo">Je kunt een wachtwoord instellen dat nodig zal zijn wanneer je op een nieuw apparaat inlogt, naast de code die je via SMS ontvangt.</string>
     <string name="YourPassword">Je wachtwoord</string>
     <string name="YourPasswordHeader">Je wachtwoord</string>
     <string name="YourPasswordRemember">Je account is met 2-stapsverificatie beschermd. Ken je jouw wachtwoord nog?</string>
@@ -820,7 +817,6 @@
     <string name="PasswordEmailInvalid">Ongeldig e-mailadres, probeer het opnieuw.</string>
     <string name="RestorePasswordNoEmailTitle">Sorry</string>
     <string name="RestorePasswordNoEmailText">Omdat je geen herstel-e-mailadres hebt opgegeven voor je wachtwoord zul je bij verlies van je wachtwoord je account moeten resetten.</string>
-    <string name="RestorePasswordNoEmailText2">Omdat je bij het instellen van je wachtwoord geen herstel e-mailadres hebt ingevuld, zijn de enige opties: je wachtwoord alsnog zoeken of 7 dagen wachten tot je wachtwoord opnieuw is ingesteld.</string>
     <string name="RestorePasswordResetPasswordText">Weet je zeker dat je jouw wachtwoord voor 2-stapsverificatie wilt resetten?</string>
     <string name="RestorePasswordResetPasswordOk">Je wachtwoord voor tweestapsverificatie is gereset.</string>
     <string name="RestorePasswordResetAccount">RESET ACCOUNT</string>

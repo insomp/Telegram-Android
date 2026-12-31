@@ -570,7 +570,6 @@
     <string name="SmartNotificationsInfo">%1$d / %2$s</string>
     <string name="SmartNotificationsDisabled">Desativar</string>
     <string name="SecretWebPage">Prévia de Links</string>
-    <string name="SecretWebPageInfo">A prévia de links será gerada nos servidores do Sidelane. Não armazenamos dados sobre os links que você envia.</string>
     <string name="SecretChat">Chats Secretos</string>
     <string name="DirectShare">Compartilhamento Direto</string>
     <string name="DirectShareInfo">Mostra chats recentes no menu compartilhar.</string>
@@ -753,13 +752,11 @@
     <string name="TwoStepVerification">Verificação em Duas Etapas</string>
     <string name="TwoStepVerificationTitle">Verificação em Duas Etapas</string>
     <string name="TwoStepVerificationPasswordSet">Senha Definida!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">Essa senha será solicitada quando você entrar em um novo dispositivo, após o código SMS.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Voltar às Configurações</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Voltar ao Passport</string>
     <string name="TwoStepVerificationSetPassword">Configurar Senha</string>
     <string name="TwoStepVerificationShowPassword">Mostrar senha</string>
     <string name="SetAdditionalPassword">Configurar senha adicional</string>
-    <string name="SetAdditionalPasswordInfo">É possível configurar uma senha que será solicitada quando você entrar em um novo dispositivo, após o código recebido por SMS.</string>
     <string name="YourPassword">Sua senha</string>
     <string name="YourPasswordHeader">Sua senha</string>
     <string name="YourPasswordRemember">Sua conta está protegida pela Verificação em Duas Etapas.\nVocê ainda lembra da sua senha?</string>
@@ -830,7 +827,6 @@
     <string name="PasswordEmailInvalid">Endereço de e-mail inválido. Por favor, tente de novo.</string>
     <string name="RestorePasswordNoEmailTitle">Desculpe</string>
     <string name="RestorePasswordNoEmailText">Como você não indicou um email de recuperação quando configurou a sua senha, as únicas opções restantes são lembrar a senha ou apagar a sua conta.</string>
-    <string name="RestorePasswordNoEmailText2">Como você não forneceu um e-mail de recuperação ao configurar sua senha, as opções restantes são lembrar sua senha ou esperar 7 dias até que sua senha seja redefinida.</string>
     <string name="RestorePasswordResetPasswordText">Deseja mesmo redefinir a sua senha de Verificação em Duas Etapas?</string>
     <string name="RestorePasswordResetPasswordOk">Sua senha de Verificação em Duas Etapas foi redefinida.</string>
     <string name="RestorePasswordResetAccount">Redefinir Conta</string>

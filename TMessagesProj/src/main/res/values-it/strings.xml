@@ -582,7 +582,6 @@
     <string name="SmartNotificationsInfo">%1$d / %2$s</string>
     <string name="SmartNotificationsDisabled">Disattiva</string>
     <string name="SecretWebPage">Anteprime link</string>
-    <string name="SecretWebPageInfo">Le anteprime dei link saranno generate dai server di Sidelane. Non conserviamo alcun dato sui link che invii.</string>
     <string name="SecretChat">Chat segrete</string>
     <string name="DirectShare">Condivisione diretta</string>
     <string name="DirectShareInfo">Mostra le chat recenti nel menu di condivisione</string>
@@ -934,13 +933,11 @@
     <string name="TwoStepVerification">Verifica in due passaggi</string>
     <string name="TwoStepVerificationTitle">Verifica in due passaggi</string>
     <string name="TwoStepVerificationPasswordSet">Password impostata!</string>
-    <string name="TwoStepVerificationPasswordSetInfo">Questa password sarà richiesta quando accedi su un nuovo dispositivo in aggiunta al codice che ricevi via SMS.</string>
     <string name="TwoStepVerificationPasswordReturnSettings">Ritorna alle Impostazioni</string>
     <string name="TwoStepVerificationPasswordReturnPassport">Ritorna al Passport</string>
     <string name="TwoStepVerificationSetPassword">Imposta password</string>
     <string name="TwoStepVerificationShowPassword">Mostra password</string>
     <string name="SetAdditionalPassword">Imposta password aggiuntiva</string>
-    <string name="SetAdditionalPasswordInfo">Puoi impostare una password che sarà richiesta quando accedi su un nuovo dispositivo oltre al codice che ricevi via SMS.</string>
     <string name="YourPassword">La tua password</string>
     <string name="YourPasswordHeader">La tua password</string>
     <string name="YourPasswordRemember">Il tuo account è protetto dalla Verifica in due passaggi. Ricordi ancora la tua password?</string>
@@ -1011,7 +1008,6 @@
     <string name="PasswordEmailInvalid">Indirizzo email non valido, per favore riprova.</string>
     <string name="RestorePasswordNoEmailTitle">Spiacenti</string>
     <string name="RestorePasswordNoEmailText">Siccome non hai fornito un\'email di recupero quando hai impostato la tua password, non ti resta che ricordare la tua password o ripristinare il tuo account.</string>
-    <string name="RestorePasswordNoEmailText2">Siccome non hai fornito un\'email di recupero quando hai impostato la tua password, non ti resta che ricordare la tua password o aspettare 7 giorni fino a quando la tua password sarà rimossa.</string>
     <string name="RestorePasswordResetPasswordText">Vuoi davvero rimuovere la tua password della Verifica in due passaggi?</string>
     <string name="RestorePasswordResetPasswordOk">La tua password della Verifica in due passaggi è stata rimossa.</string>
     <string name="RestorePasswordResetAccount">RIPRISTINA ACCOUNT</string>

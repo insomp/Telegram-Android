@@ -1653,7 +1653,7 @@ public class MessagesController extends BaseController implements NotificationCe
         maxMessageLength = mainPreferences.getInt("maxMessageLength", 4096);
         maxCaptionLength = mainPreferences.getInt("maxCaptionLength", 1024);
         mapProvider = 2; // the pictures of maps come from the server of this network, never from Google or Yandex
-        availableMapProviders = mainPreferences.getInt("availableMapProviders", 3);
+        availableMapProviders = mainPreferences.getInt("availableMapProviders", 1);
         mapKey = mainPreferences.getString("pk", null);
         installReferer = mainPreferences.getString("installReferer", null);
         revokeTimeLimit = mainPreferences.getInt("revokeTimeLimit", 2147483647);

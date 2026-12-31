@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.method.PasswordTransformationMethod;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -25,16 +26,21 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SRPHelper;
 import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.BulletinFactory;
@@ -46,8 +52,9 @@ import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 import java.util.ArrayList;
 
 /**
- * Signing in with a Firo Spark Name. There is no phone number and no password: the server gives a one-time code, the
- * wallet that holds the name signs a message with it, and the server checks the signature.
+ * Signing in with a Firo Spark Name. There is no phone number: the server gives a one-time code, the
+ * wallet that holds the name signs a message with it, and the server checks the signature. Then it asks for the two-step
+ * password, if the owner of the account has set one.
  *
  * <p>The signature can be pasted here, or on the page SparkNetwork.WEB_URL, which is easier when the wallet is on a
  * computer. While the message is on the screen the app asks the server whether the page has received it.
@@ -59,6 +66,7 @@ public class SparkLoginActivity extends BaseFragment {
     private static final int STEP_NAME = 0;
     private static final int STEP_SIGN = 1;
     private static final int STEP_PROFILE = 2;
+    private static final int STEP_PASSWORD = 3;
 
     private static final int REQUEST_FLAGS = ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin;
     private static final long POLL_INTERVAL = 2500;
@@ -76,13 +84,13 @@ public class SparkLoginActivity extends BaseFragment {
     private boolean finished;
     private final Runnable poll = this::poll;
 
-    private final LinearLayout[] steps = new LinearLayout[3];
+    private final LinearLayout[] steps = new LinearLayout[4];
     private ScrollView scrollView;
-    private EditTextBoldCursor nameField, signatureField, firstNameField, lastNameField;
-    private OutlineTextContainerView nameOutline, signatureOutline, firstNameOutline;
-    private ButtonWithCounterView nameButton, signButton, profileButton;
-    private TextView signTitle, codeView, messageView;
-    private final TextView[] errors = new TextView[3];
+    private EditTextBoldCursor nameField, signatureField, firstNameField, lastNameField, passwordField;
+    private OutlineTextContainerView nameOutline, signatureOutline, firstNameOutline, passwordOutline;
+    private ButtonWithCounterView nameButton, signButton, profileButton, passwordButton;
+    private TextView signTitle, codeView, messageView, passwordHint;
+    private final TextView[] errors = new TextView[4];
 
     public SparkLoginActivity() {
         super();
@@ -125,6 +133,7 @@ public class SparkLoginActivity extends BaseFragment {
         createNameStep(context, steps[STEP_NAME]);
         createSignStep(context, steps[STEP_SIGN]);
         createProfileStep(context, steps[STEP_PROFILE]);
+        createPasswordStep(context, steps[STEP_PASSWORD]);
         fragmentView = scrollView;
         show(step);
         return fragmentView;
@@ -186,6 +195,26 @@ public class SparkLoginActivity extends BaseFragment {
         profileButton = addButton(context, layout, getString(R.string.SparkLoginStart), v -> signUp());
     }
 
+    private void createPasswordStep(Context context, LinearLayout layout) {
+        addTitle(context, layout, getString(R.string.YourPassword));
+        addText(context, layout, getString(R.string.SparkLoginPasswordInfo), true);
+        passwordField = createField(context, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, 256);
+        passwordField.setTransformationMethod(PasswordTransformationMethod.getInstance());
+        passwordField.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        passwordField.setOnEditorActionListener((v, action, event) -> {
+            checkPassword();
+            return true;
+        });
+        passwordOutline = addField(context, layout, passwordField, getString(R.string.LoginPassword));
+        errors[STEP_PASSWORD] = addError(context, layout);
+        passwordHint = addText(context, layout, "", false);
+        passwordButton = addButton(context, layout, getString(R.string.SparkLoginButton), v -> checkPassword());
+        final TextView forgot = addText(context, layout, getString(R.string.ForgotPassword), true);
+        forgot.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
+        forgot.setPadding(dp(12), dp(8), dp(12), dp(8));
+        forgot.setOnClickListener(v -> forgotPassword());
+    }
+
     // --- pieces of the screen
 
     private TextView addTitle(Context context, LinearLayout layout, String text) {
@@ -208,7 +237,7 @@ public class SparkLoginActivity extends BaseFragment {
         layout.addView(view, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 20f, 0f, 4f));
     }
 
-    private void addText(Context context, LinearLayout layout, String text, boolean center) {
+    private TextView addText(Context context, LinearLayout layout, String text, boolean center) {
         final TextView view = new TextView(context);
         view.setText(text);
         view.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
@@ -216,6 +245,7 @@ public class SparkLoginActivity extends BaseFragment {
         view.setLineSpacing(dp(2), 1f);
         view.setGravity(center ? Gravity.CENTER_HORIZONTAL : Gravity.START);
         layout.addView(view, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 12f));
+        return view;
     }
 
     private interface Text {
@@ -329,6 +359,8 @@ public class SparkLoginActivity extends BaseFragment {
                 return getString(R.string.SparkErrorSignature);
             case "SPARK_JOIN_CLOSED":
                 return getString(R.string.SparkErrorJoinClosed);
+            case "PASSWORD_HASH_INVALID":
+                return getString(R.string.CheckPasswordWrong);
             case "PHONE_CODE_EXPIRED":
                 return getString(R.string.SparkErrorExpired);
             default:
@@ -445,6 +477,8 @@ public class SparkLoginActivity extends BaseFragment {
             firstNameField.setSelection(firstNameField.length());
             show(STEP_PROFILE);
             AndroidUtilities.showKeyboard(firstNameField);
+        } else if (error != null && error.text != null && error.text.contains("SESSION_PASSWORD_NEEDED")) {
+            askPassword();
         } else if (error != null && "PHONE_CODE_EXPIRED".equals(error.text)) {
             leaveAttempt(false);
             show(STEP_NAME);
@@ -459,6 +493,136 @@ public class SparkLoginActivity extends BaseFragment {
             }
             schedulePoll();
         }
+    }
+
+    // --- the two-step password
+
+    private interface OnPassword {
+        void run(TL_account.Password password);
+    }
+
+    private void askPassword() {
+        AndroidUtilities.cancelRunOnUIThread(poll);
+        passwordField.setText("");
+        passwordHint.setVisibility(View.GONE);
+        show(STEP_PASSWORD);
+        AndroidUtilities.showKeyboard(passwordField);
+        loadPassword(password -> {
+            if (!TextUtils.isEmpty(password.hint)) {
+                passwordHint.setText(formatString(R.string.SparkPasswordHint, password.hint));
+                passwordHint.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+    /** Every try needs a new question from the server. */
+    private void loadPassword(OnPassword done) {
+        requestId = sendForPassword(new TL_account.getPassword(), (response, error) -> {
+            requestId = 0;
+            if (response instanceof TL_account.Password) {
+                done.run((TL_account.Password) response);
+            } else {
+                onPasswordError(error);
+            }
+        });
+    }
+
+    private int sendForPassword(TLObject req, Answer answer) {
+        final String askedWith = secret;
+        return getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (finished || step != STEP_PASSWORD || !TextUtils.equals(askedWith, secret)) return;
+            answer.run(response, error);
+        }), REQUEST_FLAGS);
+    }
+
+    private void onPasswordError(TLRPC.TL_error error) {
+        passwordButton.setLoading(false);
+        if (error != null && "PHONE_CODE_EXPIRED".equals(error.text)) {
+            leaveAttempt(false);
+            show(STEP_NAME);
+            showError(error, null);
+        } else {
+            showError(error, passwordOutline);
+        }
+    }
+
+    private void checkPassword() {
+        if (requestId != 0 || passwordButton.isLoading()) return;
+        final String typed = passwordField.getText().toString();
+        if (typed.isEmpty()) {
+            setError(null, null);
+            AndroidUtilities.shakeViewSpring(passwordOutline, 4);
+            return;
+        }
+        setError(null, null);
+        passwordButton.setLoading(true);
+        final String askedWith = secret;
+        loadPassword(password -> {
+            if (!(password.current_algo instanceof TLRPC.TL_passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow)) {
+                // Removed in the meantime, or of a kind that this app does not know.
+                final TLRPC.TL_error error = new TLRPC.TL_error();
+                error.text = "PHONE_CODE_EXPIRED";
+                onPasswordError(error);
+                return;
+            }
+            final TLRPC.TL_passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow algo = (TLRPC.TL_passwordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow) password.current_algo;
+            Utilities.globalQueue.postRunnable(() -> {
+                final TLRPC.TL_auth_checkPassword req = new TLRPC.TL_auth_checkPassword();
+                req.password = SRPHelper.startCheck(SRPHelper.getX(AndroidUtilities.getStringBytes(typed), algo), password.srp_id, password.srp_B, algo);
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (finished || step != STEP_PASSWORD || !TextUtils.equals(askedWith, secret)) return;
+                    if (req.password == null) {
+                        onPasswordError(null);
+                        return;
+                    }
+                    requestId = sendForPassword(req, (response, error) -> {
+                        requestId = 0;
+                        if (response instanceof TLRPC.TL_auth_authorization) {
+                            passwordButton.setLoading(false);
+                            passwordField.setText("");
+                            AndroidUtilities.hideKeyboard(scrollView);
+                            onAuthorized((TLRPC.TL_auth_authorization) response, false);
+                        } else {
+                            onPasswordError(error);
+                        }
+                    });
+                });
+            });
+        });
+    }
+
+    private void forgotPassword() {
+        if (getParentActivity() == null) return;
+        showDialog(new AlertDialog.Builder(getParentActivity())
+            .setTitle(getString(R.string.ResetPassword))
+            .setMessage(getString(R.string.RestorePasswordNoEmailText2))
+            .setNegativeButton(getString(R.string.Cancel), null)
+            .setPositiveButton(getString(R.string.Reset), (dialog, which) -> removePassword())
+            .create());
+    }
+
+    private void removePassword() {
+        if (requestId != 0 || step != STEP_PASSWORD) return;
+        setError(null, null);
+        requestId = sendForPassword(new TL_account.resetPassword(), (response, error) -> {
+            requestId = 0;
+            if (response instanceof TL_account.resetPasswordRequestedWait) {
+                final int left = ((TL_account.resetPasswordRequestedWait) response).until_date - getConnectionsManager().getCurrentTime();
+                final String time = left >= 24 * 60 * 60 ? LocaleController.formatPluralString("Days", Math.round(left / (24f * 60 * 60))) : LocaleController.formatPluralString("Hours", Math.max(1, left / (60 * 60)));
+                if (getParentActivity() == null) return;
+                showDialog(new AlertDialog.Builder(getParentActivity())
+                    .setTitle(getString(R.string.ResetPassword))
+                    .setMessage(formatString(R.string.SparkPasswordGoes, time))
+                    .setPositiveButton(getString(R.string.OK), null)
+                    .create());
+            } else if (response instanceof TL_account.resetPasswordOk) {
+                // It is gone. The signature is all that is needed now.
+                leaveAttempt(true);
+                show(STEP_NAME);
+            } else {
+                onPasswordError(error);
+            }
+        });
     }
 
     private void signUp() {
@@ -513,6 +677,8 @@ public class SparkLoginActivity extends BaseFragment {
         message = null;
         signButton.setLoading(false);
         profileButton.setLoading(false);
+        passwordButton.setLoading(false);
+        passwordField.setText("");
     }
 
     // As LoginActivity.onAuthSuccess and needFinishActivity, without what belongs to phone numbers.
