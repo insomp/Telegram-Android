@@ -75,6 +75,19 @@ public final class SparkNetwork {
         return TextUtils.isEmpty(name) ? null : "@" + name;
     }
 
+    /** The person as they go into a contact, with the Spark Name in place of a phone number. */
+    public static TLRPC.User contact(TLRPC.User user) {
+        final TLRPC.User contact = new TLRPC.TL_userContact_old2();
+        contact.id = user.id;
+        contact.access_hash = user.access_hash;
+        contact.photo = user.photo;
+        contact.status = user.status;
+        contact.first_name = user.first_name;
+        contact.last_name = user.last_name;
+        contact.phone = contactOf(user);
+        return contact;
+    }
+
     public static boolean isContactName(String phone) {
         return phone != null && phone.startsWith("@");
     }

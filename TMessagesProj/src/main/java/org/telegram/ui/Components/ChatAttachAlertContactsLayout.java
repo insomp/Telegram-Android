@@ -529,20 +529,6 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
         new AlertDialog.Builder(getContext(), resourcesProvider).setTitle(LocaleController.getString(R.string.AppName)).setMessage(error).setPositiveButton(LocaleController.getString(R.string.OK), null).show();
     }
 
-    /** The person as they go into a contact, with the Spark Name in place of a phone number. */
-    private TLRPC.User prepareContact(Object object) {
-        final TLRPC.User user = (TLRPC.User) object;
-        final TLRPC.User contact = new TLRPC.TL_userContact_old2();
-        contact.id = user.id;
-        contact.access_hash = user.access_hash;
-        contact.photo = user.photo;
-        contact.status = user.status;
-        contact.first_name = user.first_name;
-        contact.last_name = user.last_name;
-        contact.phone = SparkNetwork.contactOf(user);
-        return contact;
-    }
-
     @Override
     public boolean sendSelectedItems(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia) {
         if (selectedContacts.size() == 0 && delegate == null || sendPressed) {
@@ -553,7 +539,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
         ArrayList<TLRPC.User> users = new ArrayList<>(selectedContacts.size());
         for (ListItemID id : selectedContactsOrder) {
             Object object = selectedContacts.get(id);
-            users.add(prepareContact(object));
+            users.add(SparkNetwork.contact((TLRPC.User) object));
         }
         return AlertsCreator.ensurePaidMessageConfirmation(parentAlert.currentAccount, parentAlert.getDialogId(), users.size() + parentAlert.getAdditionalMessagesCount(), payStars -> {
             delegate.didSelectContacts(users, parentAlert.getCommentView().getText().toString(), notify, scheduleDate, effectId, invertMedia, payStars);
@@ -565,7 +551,7 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
         ArrayList<TLRPC.User> users = new ArrayList<>(selectedContacts.size());
         for (ListItemID id : selectedContactsOrder) {
             Object object = selectedContacts.get(id);
-            users.add(prepareContact(object));
+            users.add(SparkNetwork.contact((TLRPC.User) object));
         }
         return users;
     }

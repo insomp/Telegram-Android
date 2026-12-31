@@ -69,7 +69,7 @@ publish anything. After a new server key the app has to be built again.
 The server supports signing in, profiles, contacts, search, one-to-one chats, groups and channels with media, and voice and video
 calls between two people (if it has a relay) and in groups (see the server's README). Whoever runs the server can read messages and
 hear group calls; calls between two people are encrypted from phone to phone. Menus for things it does not have
-(public groups, topics, links to folders, comments, polls, secret chats, stories, bots, stickers) are still in the app and answer with an error.
+(public groups, topics, links to folders, comments, secret chats, stories, bots, stickers) are still in the app and answer with an error.
 
 The map of a location needs a Google Maps key of your own, limited to *Maps SDK for Android*. On GitHub, add it as the repository
 *secret* `MAPS_API_KEY`. On your own computer, run `MAPS_API_KEY=... python3 Tools/spark/set_maps_key.py` before you build.
