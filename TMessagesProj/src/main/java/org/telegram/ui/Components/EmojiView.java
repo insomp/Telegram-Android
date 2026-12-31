@@ -110,6 +110,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
@@ -893,7 +894,7 @@ public class EmojiView extends FrameLayout implements
             searchEditText.setLines(1);
             searchEditText.setSingleLine(true);
             searchEditText.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-            searchEditText.setHint(getString(R.string.Search));
+            searchEditText.setHint(type == 2 ? SparkNetwork.GIF_SEARCH_HINT : getString(R.string.Search));
             ThemeBind.cursorColor(searchEditText, Theme.key_featuredStickers_addedIcon, EmojiView.this.resourcesProvider);
             searchEditText.setCursorSize(dp(20));
             searchEditText.setCursorWidth(1.5f);

@@ -26,6 +26,8 @@ public final class SparkNetwork {
     public static final boolean REPEATS = false, PROXIMITY = false;
     /** Privacy settings for what this network does not have: phone numbers, birthdays, gifts, music, paid messages. */
     public static final boolean PRIVACY_EXTRAS = false;
+    /** Klipy, where the server finds GIFs, asks for these words in the search field. */
+    public static final String GIF_SEARCH_HINT = "Search KLIPY";
 
     /** Length of the signature that Firo Core makes for a Spark address, in hex. */
     public static final int SIGNATURE_LENGTH = 260;
