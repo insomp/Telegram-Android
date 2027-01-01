@@ -406,6 +406,7 @@ public class RichEditorToolbar extends FrameLayout implements Theme.Colorable {
         aiStyleButton.setBackgroundColorKey(Theme.key_glass_targetMainTabs);
         aiStyleButton.setContentDescription(getString(R.string.AIEditor));
         aiStyleButton.setOnClickListener(v -> delegate.onAiStyle());
+        if (!org.telegram.messenger.SparkNetwork.EXTRAS) aiStyleButton.setVisibility(View.GONE);
         formattingLayout1.addView(aiStyleButton, LayoutHelper.createLinear(38, 38, Gravity.CENTER_VERTICAL));
 
         sendButton = new ChatActivityEnterView.SendButton(context, R.drawable.send_plane_24, resourcesProvider, true) {

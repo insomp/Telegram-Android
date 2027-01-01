@@ -4270,7 +4270,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
 
             @Override
             public boolean showOptions(int page, View view) {
-                if (profileActivity == null) return false;
+                if (profileActivity == null || !org.telegram.messenger.SparkNetwork.EXTRAS) return false;
                 final boolean isChannel = isBroadcastChannelProfile();
                 if (getTab(page, isChannel) == null) {
                     return false;

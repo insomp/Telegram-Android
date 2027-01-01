@@ -779,9 +779,13 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
             newChatsRow = -1;
             newChatsSectionRow = -1;
         }
-        advancedSectionRow = rowCount++;
-        deleteAccountRow = rowCount++;
-        deleteAccountDetailRow = rowCount++;
+        if (SparkNetwork.EXTRAS) {
+            advancedSectionRow = rowCount++;
+            deleteAccountRow = rowCount++;
+            deleteAccountDetailRow = rowCount++;
+        } else {
+            advancedSectionRow = deleteAccountRow = deleteAccountDetailRow = -1;
+        }
         botsSectionRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         if (SparkNetwork.PRIVACY_EXTRAS && getUserConfig().hasSecureData) {
             passportRow = rowCount++;

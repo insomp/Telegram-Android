@@ -764,7 +764,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             textSizeHeaderRow = rowCount++;
             textSizeRow = rowCount++;
             backgroundRow = rowCount++;
-            changeUserColor = rowCount++;
+            changeUserColor = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
             newThemeInfoRow = rowCount++;
             themeHeaderRow = rowCount++;
 

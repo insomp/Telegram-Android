@@ -633,6 +633,8 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
             }
         });
 
+        if (!org.telegram.messenger.SparkNetwork.EXTRAS) aiButton.setVisibility(View.GONE);
+
         final FrameLayout blocksContainer2 = new FrameLayout(context);
         blocksContainer2.setClipToPadding(false);
         blocksContainer2.setClipChildren(false);
@@ -984,6 +986,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
         aiStyleButton.setImageDrawable(new AiButtonDrawable(context));
         aiStyleButton.setContentDescription(getString(R.string.AIEditor));
         aiStyleButton.setOnClickListener(v -> onAiStyleSelection());
+        if (!org.telegram.messenger.SparkNetwork.EXTRAS) aiStyleButton.setVisibility(View.GONE);
         formattingLayout1.addView(aiStyleButton, LayoutHelper.createLinear(38, 38, Gravity.CENTER_VERTICAL));
 
         final int sendIcon = editingMessageObject != null ? R.drawable.input_done : (isInScheduleMode() ? R.drawable.input_schedule : R.drawable.send_plane_24);

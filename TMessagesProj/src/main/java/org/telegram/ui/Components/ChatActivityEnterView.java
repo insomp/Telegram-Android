@@ -145,6 +145,7 @@ import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.SharedPrefsHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
@@ -8702,7 +8703,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     // [AI-SEND-MENU] shared by the AI button (3+ lines) and the send long-press menu (any length)
     private boolean canOpenAiEditor() {
-        if (parentFragment == null || parentFragment.isSecretChat() || isStories) return false;
+        if (!SparkNetwork.EXTRAS || parentFragment == null || parentFragment.isSecretChat() || isStories) return false;
         if (dictation != null && dictation.isActive()) return false;
         if (richDraftActive) return richDraftMessage != null;
         if (audioToSend != null || messageEditText == null) return false;

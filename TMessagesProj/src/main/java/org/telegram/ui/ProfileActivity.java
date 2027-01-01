@@ -7834,6 +7834,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
             }
 
+            canEditTag &= SparkNetwork.EXTRAS;
             boolean result = (canEditAdmin || canEditTag || canRestrict || allowKick);
             if (resultOnly || !result) {
                 return result;
@@ -13022,8 +13023,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         otherItem.addSubItem(add_photo, R.drawable.msg_addphoto, LocaleController.getString(R.string.AddPhoto));
                     }
                 }
-                editColorItem = otherItem.addSubItem(edit_color, R.drawable.menu_profile_colors, LocaleController.getString(R.string.ProfileColorEdit));
-                updateEditColorIcon();
+                if (SparkNetwork.EXTRAS) {
+                    editColorItem = otherItem.addSubItem(edit_color, R.drawable.menu_profile_colors, LocaleController.getString(R.string.ProfileColorEdit));
+                    updateEditColorIcon();
+                }
                 if (myProfile) {
                     // The name belongs to a Spark address and cannot be changed here.
                     linkItem = otherItem.addSubItem(copy_link_profile, R.drawable.msg_link2, getString(R.string.ProfileCopyLink));
@@ -15366,7 +15369,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             this.fragment = fragment;
             this.currentAccount = fragment.getCurrentAccount();
             mContext = context;
-            searchArray = onCreateSearchArray(fragment);
+            searchArray = withoutExtras(onCreateSearchArray(fragment));
             updateSearchArray();
         }
 
@@ -15699,6 +15702,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     new SearchResult(403, getString(R.string.TelegramFAQ), getString(R.string.SettingsHelp), R.drawable.msg2_help, () -> Browser.openUrl(f.getParentActivity(), getString(R.string.TelegramFaqUrl))).withLink("tg://settings/faq"),
                     new SearchResult(404, getString(R.string.PrivacyPolicy), getString(R.string.SettingsHelp), R.drawable.msg2_help, () -> Browser.openUrl(f.getParentActivity(), getString(R.string.PrivacyPolicyUrl))).withLink("tg://settings/privacy-policy"),
             };
+        }
+
+        /** The same without what leads to pages that are empty here, see {@link SparkNetwork#EXTRAS}. */
+        private static SearchResult[] withoutExtras(SearchResult[] all) {
+            if (SparkNetwork.EXTRAS) {
+                return all;
+            }
+            final java.util.List<String> rows = java.util.Arrays.asList("contactJoinedRow", "emailLoginRow", "deleteAccountRow",
+                "paymentsClearRow", "contactsDeleteRow", "contactsSyncRow", "contactsSuggestRow");
+            final java.util.List<String> titles = java.util.Arrays.asList(getString(R.string.PrivacyPhone), getString(R.string.PrivacyVoiceMessages),
+                getString(R.string.WebSessionsTitle), getString(R.string.LinkDesktopDevice), getString(R.string.AskAQuestion),
+                getString(R.string.ShowTranslateButton), getString(R.string.DoNotTranslate));
+            final ArrayList<SearchResult> left = new ArrayList<>();
+            for (SearchResult result : all) {
+                if (result == null || !rows.contains(result.rowName) && !titles.contains(result.searchTitle)) {
+                    left.add(result);
+                }
+            }
+            return left.toArray(new SearchResult[0]);
         }
 
         private static boolean isSearchResultAvailable(int currentAccount, int guid) {

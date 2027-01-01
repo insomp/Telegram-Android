@@ -1258,7 +1258,7 @@
     <string name="RevenueSharingAdsInfo2TitleBot">Help the Bot Creator</string>
     <string name="RevenueSharingAdsInfo2SubtitleBot">50% of the revenue from Sidelane Ads goes to the owner of the bot where they are displayed.</string>
     <string name="RevenueSharingAdsInfo4Subtitle2Bot">Anyone can create an ad to display in this bot — with minimal budgets. Check out the **Sidelane Ad Platform** for details. %1$s</string>
-    <string name="PromoteUrl">https://ads.telegram.org</string>
+    <string name="PromoteUrl">https://chat.example.org/</string>
     <string name="InstantViewReference">Reference</string>
     <string name="InstantViewReferences">References</string>
     <string name="IsSendingGame">%1$s is playing a game...</string>
@@ -1919,7 +1919,7 @@
     <string name="ALongTimeAgo">last seen a long time ago</string>
     <string name="NewMessageTitle">New Message</string>
     <string name="InviteFriendsHelp">Select contacts to invite them to Sidelane</string>
-    <string name="InviteToTelegram">INVITE TO TELEGRAM</string>
+    <string name="InviteToTelegram">INVITE TO SIDELANE</string>
     <string name="ShareTelegram2">Share Sidelane</string>
     <string name="UpdateContactsTitle">Update contacts?</string>
     <string name="UpdateContactsMessage">Sidelane has detected many unsynced contacts, would you like to sync them now? Choose \'OK\' if you\'re using your own device, SIM card and Google account.</string>
@@ -2184,7 +2184,7 @@
     <string name="NoEffectsFound">No effects found</string>
     <string name="EmojiSuggestions">Emoji suggestions</string>
     <string name="EmojiSuggestionsInfo">**Sidelane** lets you find emoji by thousands of keywords, but there is always something missing. If you want to suggest a new emoji replacement, you can help us by visiting:</string>
-    <string name="EmojiSuggestionsUrl">https://translations.telegram.org/%1$s/emoji</string>
+    <string name="EmojiSuggestionsUrl">https://chat.example.org/</string>
     <string name="Masks">Masks</string>
     <string name="MasksInfo">You can add masks to photos you send. To do this, open the photo editor before sending a photo.</string>
     <string name="FeaturedStickers">Trending Stickers</string>
@@ -2767,9 +2767,9 @@
     <string name="AuthAnotherClientScan">Scan QR Code</string>
     <string name="AuthAnotherClientNotFound">No auth token found</string>
     <string name="AuthAnotherClientOk">Auth successfull</string>
-    <string name="AuthAnotherClientDownloadClientUrl">https://getdesktop.telegram.org/</string>
-    <string name="AuthAnotherWebClientUrl">https://web.telegram.org/</string>
-    <string name="AuthAnotherClientInfo1">Download Sidelane on your computer from *getdesktop.telegram.org*.</string>
+    <string name="AuthAnotherClientDownloadClientUrl">https://chat.example.org/</string>
+    <string name="AuthAnotherWebClientUrl">https://chat.example.org/</string>
+    <string name="AuthAnotherClientInfo1">Download Sidelane on your computer from *sidelane.im*.</string>
     <string name="AuthAnotherClientInfo2">Run Sidelane Desktop to get the QR code.</string>
     <string name="AuthAnotherClientInfo3">Scan the QR code to connect your account.</string>
     <string name="AuthAnotherClientUrl">This code can be used to allow someone to log in to your Sidelane account.\n\nTo confirm Sidelane login, please go to Settings &gt; Devices &gt; Scan QR and scan the code.</string>
@@ -3999,7 +3999,7 @@
     <string name="InvalidLastName">Sorry, this last name can\'t be used</string>
     <string name="Loading">Loading...</string>
     <string name="NoPlayerInstalled">You don\'t have a video player, please install one to continue</string>
-    <string name="NoMailInstalled">Please send an email describing your problem to sms@telegram.org</string>
+    <string name="NoMailInstalled">Please install an app for emails first.</string>
     <string name="NoHandleAppInstalled">You don\'t have applications that can handle the file type \'%1$s\', please install one to continue</string>
     <string name="InviteUser">This user does not have Sidelane yet, send an invitation?</string>
     <string name="AreYouSure">Are you sure?</string>
@@ -5413,7 +5413,7 @@
     <string name="LinkDesktopDevice">Link Desktop Device</string>
     <string name="TerminateOldSessionHeader">Automatically terminate old sessions</string>
     <string name="IfInactiveFor">if inactive for</string>
-    <string name="AuthAnotherClientInfo5">Go to *getdesktop.telegram.org* or *web.telegram.org* to get a QR code</string>
+    <string name="AuthAnotherClientInfo5">Go to *sidelane.im* on your computer to get a QR code</string>
     <string name="SessionsListInfo">The official Sidelane app is available for Android, iPhone, iPad, Windows, macOS and Linux.</string>
     <string name="MigrateOldFolder">Migrate old folder to Scoped Storage</string>
     <string name="SelectThisDay">Select this day</string>
@@ -5806,7 +5806,7 @@
     <string name="RemoveAds">Remove Ads</string>
     <string name="AboutRevenueSharingAds">About These Ads</string>
     <string name="ReportAd">Report Ad</string>
-    <string name="ReportAdLearnMore">Learn more about our [Ad Policies and Guidelines.](https://ads.telegram.org/guidelines)</string>
+    <string name="ReportAdLearnMore">Learn more about our [Ad Policies and Guidelines.](https://chat.example.org/)</string>
     <string name="AdReported">We will review this ad to ensure it matches our **Ad Policies and Guidelines.**</string>
     <string name="AdHidden">You will no longer see ads from Sidelane.</string>
     <string name="BioLimitTitle">Bio</string>
@@ -9248,7 +9248,7 @@
     <string name="PublicPostsMore">Show more \></string>
     <string name="AppsTabInfo">Which apps are included here? **Learn \>**</string>
     <string name="AppsTabInfoTitle">Top Mini Apps</string>
-    <string name="AppsTabInfoText">This catalogue ranks mini apps based on their daily revenue, measured in Stars. To be listed, developers must set their main mini apps in @botfather (as described [here](https://core.telegram.org/bots/webapps#launching-the-main-mini-app)), have over **1,000** daily users, and earn a daily revenue above **1,000** Stars, based on the weekly average.</string>
+    <string name="AppsTabInfoText">This catalogue ranks mini apps based on their daily revenue, measured in Stars. To be listed, developers must set their main mini apps in @botfather (as described [here](https://chat.example.org/)), have over **1,000** daily users, and earn a daily revenue above **1,000** Stars, based on the weekly average.</string>
     <string name="AppsTabInfoButton">Understood</string>
     <string name="ScheduledTimeApprox">appx. %s</string>
     <string name="VideoConversionTitle">Improving Video...</string>

@@ -46,6 +46,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.utils.PhotoUtilities;
@@ -555,11 +556,13 @@ public class ContactAddActivity extends BaseFragment implements NotificationCent
 
         if (!addContact) {
             final TLRPC.UserFull userInfo = getMessagesController().getUserFull(user_id);
-            if (userInfo != null && userInfo.birthday == null) {
-                items.add(UItem.asCustom(suggestBirthday));
+            if (SparkNetwork.EXTRAS) { // the server keeps neither birthdays nor other people's photos
+                if (userInfo != null && userInfo.birthday == null) {
+                    items.add(UItem.asCustom(suggestBirthday));
+                }
+                items.add(UItem.asCustom(suggestPhoto));
+                items.add(UItem.asCustom(setAvatarCell));
             }
-            items.add(UItem.asCustom(suggestPhoto));
-            items.add(UItem.asCustom(setAvatarCell));
             if (user != null && user.photo != null && user.photo.personal) {
                 items.add(UItem.asCustom(oldPhotoCell));
             }

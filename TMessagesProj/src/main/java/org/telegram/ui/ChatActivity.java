@@ -4511,7 +4511,7 @@ public class ChatActivity extends BaseFragment implements
             if (currentChat != null && !isTopic) {
                 viewAsTopics = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.TopicViewAsTopics));
             }
-            if (themeDelegate.isThemeChangeAvailable(true)) {
+            if (SparkNetwork.EXTRAS && themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
             }
             if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {

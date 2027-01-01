@@ -183,7 +183,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         groupRow = rowCount++;
         channelsRow = rowCount++;
         storiesRow = rowCount++;
-        reactionsRow = rowCount++;
+        reactionsRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
         notificationsSection2Row = rowCount++;
 
         callsSectionRow = rowCount++;
@@ -210,7 +210,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         callsSection2Row = rowCount++;
 
         eventsSectionRow = rowCount++;
-        contactJoinedRow = rowCount++;
+        contactJoinedRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
         pinnedMessageRow = rowCount++;
         otherSection2Row = rowCount++;
 

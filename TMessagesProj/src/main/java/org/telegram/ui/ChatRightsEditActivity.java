@@ -1415,7 +1415,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
                 addUsersRow = rowCount++;
                 pinMessagesRow = rowCount++;
                 if (currentType != TYPE_ADD_BOT) { // TODO: bots will support?
-                    editTagsRow = rowCount++;
+                    editTagsRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
                 }
                 if (ChatObject.isChannel(currentChat)) {
                     channelStoriesRow = rowCount++;
@@ -1455,7 +1455,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
 
             addUsersRow = rowCount++;
             pinMessagesRow = rowCount++;
-            editTagsRow = rowCount++;
+            editTagsRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
             changeInfoRow = rowCount++;
             if (isForum) {
                 manageTopicsRow = rowCount++;
@@ -1466,7 +1466,7 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
         permissionsEndRow = rowCount;
 
         if (canEdit) {
-            if (!isChannel && (currentType == TYPE_ADMIN || currentType == TYPE_ADD_BOT && asAdmin || currentType == TYPE_BANNED)) {
+            if (!isChannel && (currentType == TYPE_ADMIN || currentType == TYPE_ADD_BOT && asAdmin || org.telegram.messenger.SparkNetwork.EXTRAS && currentType == TYPE_BANNED)) {
                 rightsShadowRow = rowCount++;
                 rankRow = rowCount++;
                 rankInfoRow = rowCount++;
