@@ -4077,6 +4077,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 });
             } else if (uploadingWallpaper != null && uploadingWallpaper.equals(location)) {
                 TL_account.uploadWallPaper req = new TL_account.uploadWallPaper();
+                req.for_chat = uploadingWallpaperInfo != null && uploadingWallpaperInfo.dialogId != 0;
                 req.file = file;
                 req.mime_type = "image/jpeg";
                 Theme.OverrideWallpaperInfo overrideWallpaperInfo = uploadingWallpaperInfo;

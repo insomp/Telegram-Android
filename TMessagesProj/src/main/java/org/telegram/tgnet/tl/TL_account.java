@@ -1513,8 +1513,10 @@ public class TL_account {
     }
 
     public static class uploadWallPaper extends TLObject {
-        public static final int constructor = 0xdd853661;
+        public static final int constructor = 0xe39a8f03;
 
+        public int flags;
+        public boolean for_chat;
         public TLRPC.InputFile file;
         public String mime_type;
         public TLRPC.TL_wallPaperSettings settings;
@@ -1525,6 +1527,8 @@ public class TL_account {
 
         public void serializeToStream(OutputSerializedData stream) {
             stream.writeInt32(constructor);
+            flags = setFlag(flags, FLAG_0, for_chat);
+            stream.writeInt32(flags);
             file.serializeToStream(stream);
             stream.writeString(mime_type);
             settings.serializeToStream(stream);
