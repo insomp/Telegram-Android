@@ -472,7 +472,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuItem searchItem;
     private ActionBarMenuSubItem editColorItem;
     private ActionBarMenuSubItem linkItem;
-    private ActionBarMenuSubItem setUsernameItem;
     private ImageView ttlIconView;
     private ActionBarMenuSubItem autoDeleteItem;
     AutoDeletePopupWrapper autoDeletePopupWrapper;
@@ -616,7 +615,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int edit_color = 40;
     private final static int edit_profile = 41;
     private final static int copy_link_profile = 42;
-    private final static int set_username = 43;
     private final static int bot_privacy = 44;
     private final static int delete_group = 45;
     private final static int enable_no_forwards = 46;
@@ -13027,7 +13025,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 editColorItem = otherItem.addSubItem(edit_color, R.drawable.menu_profile_colors, LocaleController.getString(R.string.ProfileColorEdit));
                 updateEditColorIcon();
                 if (myProfile) {
-                    setUsernameItem = otherItem.addSubItem(set_username, R.drawable.menu_username_change, getString(R.string.ProfileUsernameEdit));
+                    // The name belongs to a Spark address and cannot be changed here.
                     linkItem = otherItem.addSubItem(copy_link_profile, R.drawable.msg_link2, getString(R.string.ProfileCopyLink));
                     updateItemsUsername();
                 }
@@ -17396,14 +17394,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void updateItemsUsername() {
-        if (!myProfile || setUsernameItem == null || linkItem == null) return;
+        if (!myProfile || linkItem == null) return;
         TLRPC.User user = getMessagesController().getUser(userId);
         if (user == null) {
             return;
         }
-        final boolean hasUsername = UserObject.getPublicUsername(user) != null;
-        setUsernameItem.setIcon(hasUsername ? R.drawable.menu_username_change : R.drawable.menu_username_set);
-        setUsernameItem.setText(hasUsername ? getString(R.string.ProfileUsernameEdit) : getString(R.string.ProfileUsernameSet));
         linkItem.setVisibility(UserObject.getPublicUsername(user) != null ? View.VISIBLE : View.GONE);
     }
 
