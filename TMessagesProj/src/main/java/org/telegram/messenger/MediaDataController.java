@@ -1759,7 +1759,8 @@ public class MediaDataController extends BaseController {
     }
 
     public boolean canAddStickerToFavorites() {
-        return !stickersLoaded[0] || stickerSets[0].size() >= 5 || !recentStickers[TYPE_FAVE].isEmpty();
+        // Telegram waits for five sets, which hardly anybody has on a network that starts with few.
+        return true;
     }
 
     public ArrayList<TLRPC.TL_messages_stickerSet> getStickerSets(int type) {
