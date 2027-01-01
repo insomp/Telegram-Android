@@ -42,6 +42,7 @@ import androidx.recyclerview.widget.LinearSmoothScroller;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.utils.wallpaper.WallpaperFiles;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatThemeController;
@@ -1531,6 +1532,48 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
         chatAttachAlert.init();
         chatAttachAlert.getPhotoLayout().loadGalleryPhotos();
         chatAttachAlert.show();
+        if (SparkNetwork.PERSONAL) {
+            addColorsButton(activity, chatAttachAlert, resourcesProvider, toggleTheme != null ? toggleTheme.isDark() : resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark());
+        }
+    }
+
+    /** The button that switches between the photos of the phone and the ready-made backgrounds. */
+    private static void addColorsButton(Activity activity, ChatAttachAlert alert, Theme.ResourcesProvider resourcesProvider, boolean dark) {
+        final FrameLayout button = new FrameLayout(activity) {
+
+            private final Paint paint = new Paint();
+
+            @Override
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.EXACTLY));
+            }
+
+            @Override
+            protected void dispatchDraw(Canvas canvas) {
+                super.dispatchDraw(canvas);
+                paint.setColor(Theme.getColor(Theme.key_divider, resourcesProvider));
+                canvas.drawRect(0, 0, getMeasuredWidth(), 1, paint);
+            }
+        };
+        final int accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
+        final AnimatedTextView text = new AnimatedTextView(activity, true, true, true);
+        text.setTextSize(dp(14));
+        text.setText(LocaleController.getString(R.string.SetColorAsBackground));
+        text.setGravity(Gravity.CENTER);
+        text.setTextColor(accent);
+        button.addView(text, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
+        button.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(0), Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), ColorUtils.setAlphaComponent(accent, (int) (0.3f * 255))));
+        button.setOnClickListener(v -> {
+            if (alert.getCurrentAttachLayout() == alert.getPhotoLayout()) {
+                text.setText(LocaleController.getString(R.string.ChooseBackgroundFromGallery));
+                alert.openColorsLayout();
+                alert.colorsLayout.updateColors(dark);
+            } else {
+                text.setText(LocaleController.getString(R.string.SetColorAsBackground));
+                alert.showLayout(alert.getPhotoLayout());
+            }
+        });
+        alert.sizeNotifierFrameLayout.addView(button, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
     }
 
 

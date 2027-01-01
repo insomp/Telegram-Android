@@ -2138,11 +2138,11 @@ public class ChatObject {
     }
 
     public static boolean canManageTags(TLRPC.Chat chat) {
-        return SparkNetwork.EXTRAS && canUserDoAction(chat, ACTION_MANAGE_TAGS);
+        return SparkNetwork.PERSONAL && canUserDoAction(chat, ACTION_MANAGE_TAGS);
     }
 
     public static boolean canManageMyTag(TLRPC.Chat chat) {
-        if (chat == null || !SparkNetwork.EXTRAS) return false;
+        if (chat == null || !SparkNetwork.PERSONAL) return false;
         if (chat.creator) return true;
         if (chat.banned_rights == null) {
             if (chat.default_banned_rights == null) return true;

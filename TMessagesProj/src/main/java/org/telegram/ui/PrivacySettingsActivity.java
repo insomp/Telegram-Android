@@ -763,10 +763,10 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
             voicesRow = -1;
             noncontactsRow = -1;
         }
-        birthdayRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
+        birthdayRow = SparkNetwork.PERSONAL ? rowCount++ : -1;
         giftsRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         bioRow = rowCount++;
-        musicRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
+        musicRow = SparkNetwork.PERSONAL ? rowCount++ : -1;
         groupsRow = rowCount++;
         privacyShadowRow = rowCount++;
 

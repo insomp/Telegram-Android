@@ -623,7 +623,7 @@ public class NotificationsSoundActivity extends BaseFragment implements ChatAtta
             rowCount += serverTones.size();
             serverTonesEndRow = rowCount;
         }
-        uploadRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
+        uploadRow = org.telegram.messenger.SparkNetwork.PERSONAL ? rowCount++ : -1;
         dividerRow = rowCount++;
 
         if (!systemTones.isEmpty()) {

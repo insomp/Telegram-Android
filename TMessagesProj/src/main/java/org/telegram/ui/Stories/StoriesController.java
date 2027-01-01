@@ -15,6 +15,7 @@ import androidx.collection.LongSparseArray;
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLiteDatabase;
 import org.telegram.SQLite.SQLitePreparedStatement;
+import org.telegram.messenger.SparkNotices;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -863,6 +864,7 @@ public class StoriesController {
         TLRPC.User finalUser = user;
         AndroidUtilities.runOnUIThread(() -> {
             FileLog.d("StoriesController update stories for dialog " + dialogId);
+            SparkNotices.story(currentAccount, dialogId, updateStory.story);
             updateStoriesInLists(dialogId, Collections.singletonList(updateStory.story));
             updateStoriesForFullPeer(dialogId, Collections.singletonList(updateStory.story), true);
             TL_stories.PeerStories currentUserStory = allStoriesMap.get(dialogId);

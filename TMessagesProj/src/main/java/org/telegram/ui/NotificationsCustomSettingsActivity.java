@@ -50,6 +50,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
@@ -173,6 +174,10 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                 storiesEnabled = getNotificationsSettings().getBoolean("EnableAllStories", true);
                 storiesAuto = false;
                 showAutoExceptions = false;
+            } else if (SparkNetwork.PERSONAL) { // all of them, unless somebody turns them off
+                storiesEnabled = true;
+                storiesAuto = false;
+                showAutoExceptions = false;
             } else {
                 storiesEnabled = null;
                 storiesAuto = true;
@@ -184,6 +189,9 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
     }
 
     private static boolean isTop5Peer(int currentAccount, long did) {
+        if (SparkNetwork.PERSONAL) {
+            return false;
+        }
         ArrayList<TLRPC.TL_topPeer> topPeers = new ArrayList<>(MediaDataController.getInstance(currentAccount).hints);
         Collections.sort(topPeers, Comparator.comparingDouble(a -> a.rating));
         int index = -1;
@@ -204,7 +212,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
         if (prefs.contains("EnableAllStories")) {
             return prefs.getBoolean("EnableAllStories", true);
         }
-        return isTop5Peer(currentAccount, did);
+        return SparkNetwork.PERSONAL || isTop5Peer(currentAccount, did);
     }
 
     private void deleteException(NotificationsSettingsActivity.NotificationException exception, View view, int position) {
@@ -792,7 +800,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                     SharedPreferences preferences = getNotificationsSettings();
                     SharedPreferences.Editor editor = preferences.edit();
                     enabled = storiesEnabled != null && storiesEnabled;
-                    if (storiesAuto && enabled) {
+                    if (storiesAuto && enabled && !SparkNetwork.PERSONAL) {
                         editor.remove("EnableAllStories");
                         storiesEnabled = null;
                     } else {
@@ -902,7 +910,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
                     return;
                 }
                 SharedPreferences preferences = getNotificationsSettings();
-                if (preferences.getBoolean("EnableAllStories", false)) {
+                if (preferences.getBoolean("EnableAllStories", true)) {
                     return;
                 }
                 SharedPreferences.Editor editor = preferences.edit();
@@ -1113,7 +1121,7 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
         final ArrayList<TLRPC.TL_topPeer> topPeers;
         if (currentType == TYPE_STORIES) {
             MediaDataController.getInstance(currentAccount).loadHints(true);
-            topPeers = new ArrayList<>(MediaDataController.getInstance(currentAccount).hints);
+            topPeers = SparkNetwork.PERSONAL ? new ArrayList<>() : new ArrayList<>(MediaDataController.getInstance(currentAccount).hints);
         } else {
             topPeers = null;
         }
@@ -1406,12 +1414,12 @@ public class NotificationsCustomSettingsActivity extends BaseFragment implements
             items.add(ItemInner.asHeader(getString(R.string.NotifyMeAbout)));
             if (currentType == TYPE_STORIES) {
                 newRow = items.size();
-                items.add(ItemInner.asCheck(BUTTON_NEW_STORIES, getString(R.string.NotifyMeAboutNewStories), prefs.getBoolean("EnableAllStories", false)));
-                if (!prefs.getBoolean("EnableAllStories", false)) {
+                items.add(ItemInner.asCheck(BUTTON_NEW_STORIES, getString(R.string.NotifyMeAboutNewStories), prefs.getBoolean("EnableAllStories", true)));
+                if (!SparkNetwork.PERSONAL && !prefs.getBoolean("EnableAllStories", true)) {
                     importantRow = items.size();
                     items.add(ItemInner.asCheck(BUTTON_IMPORTANT_STORIES, getString(R.string.NotifyMeAboutImportantStories), storiesAuto && (storiesEnabled == null || !storiesEnabled)));
                 }
-                items.add(ItemInner.asShadow(-1, getString(R.string.StoryAutoExceptionsInfo)));
+                items.add(ItemInner.asShadow(-1, SparkNetwork.PERSONAL ? null : getString(R.string.StoryAutoExceptionsInfo)));
             } else if (currentType == TYPE_REACTIONS_MESSAGES || currentType == TYPE_REACTIONS_STORIES) {
                 messagesRow = items.size();
                 items.add(ItemInner.asCheck2(

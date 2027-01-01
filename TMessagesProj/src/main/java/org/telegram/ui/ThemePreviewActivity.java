@@ -75,6 +75,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
@@ -1467,7 +1468,7 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
                     ScaleStateListAnimator.apply(applyButton2, 0.033f, 1.2f);
                     TLRPC.User user = getMessagesController().getUser(dialogId);
                     SpannableStringBuilder text = new SpannableStringBuilder("");
-                    if (!getUserConfig().isPremium()) {
+                    if (!SparkNetwork.PERSONAL && !getUserConfig().isPremium()) {
                         text.append("l ");
                         text.setSpan(new ColoredImageSpan(R.drawable.msg_mini_lock3), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     }
@@ -2471,7 +2472,7 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
                 return;
             }
         }
-        if (!getUserConfig().isPremium() && forBoth) {
+        if (!SparkNetwork.PERSONAL && !getUserConfig().isPremium() && forBoth) {
             showDialog(new PremiumFeatureBottomSheet(this, PremiumPreviewFragment.PREMIUM_FEATURE_WALLPAPER, true));
             return;
         }

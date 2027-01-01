@@ -422,7 +422,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                 }
                 addUsersRow = rowCount++;
                 pinMessagesRow = rowCount++;
-                editTagRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
+                editTagRow = org.telegram.messenger.SparkNetwork.PERSONAL ? rowCount++ : -1;
             }
             changeInfoRow = rowCount++;
             if (isCommunity) {
@@ -534,7 +534,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
         } else if (type == TYPE_ADMIN) {
             if (!transfer && ChatObject.isChannel(currentChat) && currentChat.megagroup && !currentChat.gigagroup && (info == null || info.participants_count <= 200 || !isChannel && info.can_set_stickers)) {
 //                recentActionsRow = rowCount++;
-                if (org.telegram.messenger.SparkNetwork.EXTRAS && ChatObject.hasAdminRights(currentChat)) {
+                if (org.telegram.messenger.SparkNetwork.PERSONAL && ChatObject.hasAdminRights(currentChat)) {
                     antiSpamRow = rowCount++;
                     antiSpamInfoRow = rowCount++;
                 } else {
@@ -563,7 +563,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
             }
         } else if (type == TYPE_USERS) {
             if (ChatObject.isChannel(currentChat)) {
-                if (org.telegram.messenger.SparkNetwork.EXTRAS && !ChatObject.isChannelAndNotMegaGroup(currentChat) && !needOpenSearch) {
+                if (org.telegram.messenger.SparkNetwork.PERSONAL && !ChatObject.isChannelAndNotMegaGroup(currentChat) && !needOpenSearch) {
                     hideMembersRow = rowCount++;
                     hideMembersInfoRow = rowCount++;
                 }

@@ -556,10 +556,10 @@ public class ContactAddActivity extends BaseFragment implements NotificationCent
 
         if (!addContact) {
             final TLRPC.UserFull userInfo = getMessagesController().getUserFull(user_id);
-            if (SparkNetwork.EXTRAS) { // the server keeps neither birthdays nor other people's photos
-                if (userInfo != null && userInfo.birthday == null) {
-                    items.add(UItem.asCustom(suggestBirthday));
-                }
+            if (SparkNetwork.PERSONAL && userInfo != null && userInfo.birthday == null) {
+                items.add(UItem.asCustom(suggestBirthday));
+            }
+            if (SparkNetwork.EXTRAS) { // the server keeps no other people's photos
                 items.add(UItem.asCustom(suggestPhoto));
                 items.add(UItem.asCustom(setAvatarCell));
             }

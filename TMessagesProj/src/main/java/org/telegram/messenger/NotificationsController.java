@@ -583,6 +583,26 @@ public class NotificationsController extends BaseController implements Notificat
         });
     }
 
+    /** Takes away the notifications of reactions to a message, or to all messages of a chat. */
+    public void removeReactions(long dialogId, int messageId) {
+        notificationsQueue.postRunnable(() -> {
+            final ArrayList<Integer> ids = new ArrayList<>();
+            long did = 0;
+            for (int i = 0; i < pushMessages.size(); ++i) {
+                final MessageObject message = pushMessages.get(i);
+                if (message.isReactionPush && message.getDialogId() == dialogId && (messageId == 0 || message.getId() == messageId)) {
+                    ids.add(message.getId());
+                    did = -message.messageOwner.peer_id.channel_id;
+                }
+            }
+            if (!ids.isEmpty()) {
+                final LongSparseArray<ArrayList<Integer>> messages = new LongSparseArray<>();
+                messages.put(did, ids);
+                removeDeletedMessagesFromNotifications(messages, true);
+            }
+        });
+    }
+
     public void removeDeletedMessagesFromNotifications(LongSparseArray<ArrayList<Integer>> deletedMessages, boolean isReactions) {
         ArrayList<MessageObject> popupArrayRemove = new ArrayList<>(0);
         notificationsQueue.postRunnable(() -> {

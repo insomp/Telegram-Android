@@ -13,6 +13,7 @@ import android.view.ViewTreeObserver;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChannelBoostsController;
 import org.telegram.messenger.ChatObject;
@@ -71,13 +72,13 @@ public class GroupColorActivity extends ChannelColorActivity {
         profilePreviewRow = rowsCount++;
         emptyRow = rowsCount++;
         profileColorGridRow = rowsCount++;
-        profileEmojiRow = rowsCount++;
+        profileEmojiRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
         if (selectedProfileEmoji != 0 || selectedProfileColor >= 0) {
             boolean wasButton = removeProfileColorRow >= 0;
             removeProfileColorRow = rowsCount++;
             if (!wasButton && adapter != null) {
                 adapter.notifyItemInserted(removeProfileColorRow);
-                adapter.notifyItemChanged(profileEmojiRow);
+                if (profileEmojiRow >= 0) adapter.notifyItemChanged(profileEmojiRow);
                 listView.scrollToPosition(0);
             }
         } else {
@@ -85,14 +86,14 @@ public class GroupColorActivity extends ChannelColorActivity {
             removeProfileColorRow = -1;
             if (wasIndex >= 0 && adapter != null) {
                 adapter.notifyItemRemoved(wasIndex);
-                adapter.notifyItemChanged(profileEmojiRow);
+                if (profileEmojiRow >= 0) adapter.notifyItemChanged(profileEmojiRow);
             }
         }
         profileHintRow = rowsCount++;
-        packEmojiRow = rowsCount++;
-        packEmojiHintRow = rowsCount++;
-        statusEmojiRow = rowsCount++;
-        statusHintRow = rowsCount++;
+        packEmojiRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
+        packEmojiHintRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
+        statusEmojiRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
+        statusHintRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
         TLRPC.ChatFull chatFull = getMessagesController().getChatFull(-dialogId);
         if (chatFull != null && chatFull.can_set_stickers) {
             packStickerRow = rowsCount++;

@@ -7834,7 +7834,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
             }
 
-            canEditTag &= SparkNetwork.EXTRAS;
+            canEditTag &= SparkNetwork.PERSONAL;
             boolean result = (canEditAdmin || canEditTag || canRestrict || allowKick);
             if (resultOnly || !result) {
                 return result;
@@ -13023,7 +13023,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         otherItem.addSubItem(add_photo, R.drawable.msg_addphoto, LocaleController.getString(R.string.AddPhoto));
                     }
                 }
-                if (SparkNetwork.EXTRAS) {
+                if (SparkNetwork.PERSONAL) {
                     editColorItem = otherItem.addSubItem(edit_color, R.drawable.menu_profile_colors, LocaleController.getString(R.string.ProfileColorEdit));
                     updateEditColorIcon();
                 }

@@ -4511,7 +4511,7 @@ public class ChatActivity extends BaseFragment implements
             if (currentChat != null && !isTopic) {
                 viewAsTopics = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.TopicViewAsTopics));
             }
-            if (SparkNetwork.EXTRAS && themeDelegate.isThemeChangeAvailable(true)) {
+            if (SparkNetwork.PERSONAL && themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
             }
             if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
@@ -35778,7 +35778,7 @@ public class ChatActivity extends BaseFragment implements
             }
             case OPTION_EDIT_TODO:
             case OPTION_ADD_TO_TODO: {
-                if (!getUserConfig().isPremium()) {
+                if (!SparkNetwork.PERSONAL && !getUserConfig().isPremium()) {
                     showDialog(new PremiumFeatureBottomSheet(ChatActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_TODO, false));
                 } else {
                     final MessageObject object = selectedObject;
@@ -42412,7 +42412,7 @@ public class ChatActivity extends BaseFragment implements
                     .createSimpleBulletin(R.raw.passcode_lock_close, AndroidUtilities.replaceTags(formatString(R.string.TodoCompleteForbidden, DialogObject.getName(currentAccount, fromId))))
                     .show(true);
                 return false;
-            } else if (!getUserConfig().isPremium()) {
+            } else if (!SparkNetwork.PERSONAL && !getUserConfig().isPremium()) {
                 BulletinFactory.of(ChatActivity.this)
                     .createSimpleBulletin(R.raw.star_premium_2, AndroidUtilities.premiumText(getString(R.string.TodoPremiumRequired), () -> {
                         showDialog(new PremiumFeatureBottomSheet(ChatActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_TODO, false));
@@ -44709,6 +44709,24 @@ public class ChatActivity extends BaseFragment implements
                     presentFragment(new ChannelColorActivity(getDialogId()).setOnApplied(ChatActivity.this));
                 }
             }
+            return;
+        }
+        if (SparkNetwork.PERSONAL) { // there are no ready-made themes, only backgrounds
+            final Runnable choose = () -> ChatThemeBottomSheet.openGalleryForBackground(getParentActivity(), ChatActivity.this, dialog_id, themeDelegate, null, null, null);
+            if (themeDelegate.getCurrentWallpaper() == null) {
+                choose.run();
+                return;
+            }
+            final BottomSheet.Builder builder = new BottomSheet.Builder(getParentActivity(), false, themeDelegate);
+            builder.setTitle(getString(R.string.SetWallpapers), true);
+            builder.setItems(new CharSequence[]{getString(R.string.ChooseANewWallpaper), getString(R.string.RestToDefaultBackground)}, new int[]{R.drawable.msg_background, R.drawable.msg_delete}, (di, which) -> {
+                if (which == 0) {
+                    choose.run();
+                } else {
+                    ChatThemeController.getInstance(currentAccount).clearWallpaper(dialog_id, true);
+                }
+            });
+            showDialog(builder.create());
             return;
         }
         chatThemeBottomSheet = new ChatThemeBottomSheet(ChatActivity.this, themeDelegate);

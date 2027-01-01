@@ -60,6 +60,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
@@ -1162,14 +1163,14 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
 
             rowCount = 0;
             colorPickerRow = rowCount++;
-            iconRow = rowCount++;
+            iconRow = SparkNetwork.CUSTOM_EMOJI ? rowCount++ : -1;
             infoRow = rowCount++;
             if ((type == PAGE_PROFILE) && (selectedColor >= 0 || selectedEmojiCollectible != null || selectedPeerCollectible != null)) {
                 clearRow = rowCount++;
                 shadowRow = rowCount++;
             }
             final StarsController.GiftsList giftsList = type == PAGE_NAME ? giftsWithPeerColor : gifts;
-            if ((type == PAGE_PROFILE || type == PAGE_NAME) && giftsList != null) {
+            if (!SparkNetwork.PERSONAL && (type == PAGE_PROFILE || type == PAGE_NAME) && giftsList != null) { // there are no gifts here
                 giftsTabsRow = rowCount++;
                 if (selectedTabGift == null) {
                     for (int i = 0; i < giftsList.gifts.size(); ++i) {
@@ -1252,7 +1253,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                     buttonState.subText = null;
                 }
             } else {
-                buttonState.text = !getUserConfig().isPremium() && !isChannel ? buttonLocked : (selectedEmojiCollectible != null ? buttonCollectible : buttonUnlocked);
+                buttonState.text = !SparkNetwork.PERSONAL && !getUserConfig().isPremium() && !isChannel ? buttonLocked : (selectedEmojiCollectible != null ? buttonCollectible : buttonUnlocked);
                 buttonState.subText = null;
             }
             if (getButtonPage() == this) {
@@ -1842,7 +1843,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
 
     @Override
     public boolean onBackPressed(boolean invoked) {
-        if (!isChannel && hasUnsavedChanged() && getUserConfig().isPremium()) {
+        if (!isChannel && hasUnsavedChanged() && (SparkNetwork.PERSONAL || getUserConfig().isPremium())) {
             if (invoked) showUnsavedAlert();
             return false;
         }
@@ -1851,7 +1852,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
 
     @Override
     public boolean isSwipeBackEnabled(MotionEvent event) {
-        if (!isChannel && hasUnsavedChanged() && getUserConfig().isPremium()) {
+        if (!isChannel && hasUnsavedChanged() && (SparkNetwork.PERSONAL || getUserConfig().isPremium())) {
             return false;
         }
         return super.isSwipeBackEnabled(event);
@@ -1882,7 +1883,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
         if (isChannel) {
             finishFragment();
         } else {
-            if (!getUserConfig().isPremium()) {
+            if (!SparkNetwork.PERSONAL && !getUserConfig().isPremium()) {
                 showDialog(new PremiumFeatureBottomSheet(PeerColorActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_NAME_COLOR, true));
                 return;
             }
@@ -1949,7 +1950,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
     private boolean applyingName, applyingProfile;
     private boolean applying;
     private void apply() {
-        if (applying || !isChannel && !getUserConfig().isPremium()) {
+        if (applying || !isChannel && !SparkNetwork.PERSONAL && !getUserConfig().isPremium()) {
             return;
         }
 

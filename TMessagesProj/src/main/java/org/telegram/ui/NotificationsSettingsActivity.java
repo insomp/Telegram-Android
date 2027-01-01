@@ -33,6 +33,7 @@ import androidx.annotation.Keep;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
@@ -182,8 +183,8 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         privateRow = rowCount++;
         groupRow = rowCount++;
         channelsRow = rowCount++;
-        storiesRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
-        reactionsRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
+        storiesRow = org.telegram.messenger.SparkNetwork.PERSONAL ? rowCount++ : -1;
+        reactionsRow = org.telegram.messenger.SparkNetwork.PERSONAL ? rowCount++ : -1;
         notificationsSection2Row = rowCount++;
 
         callsSectionRow = rowCount++;
@@ -233,7 +234,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
 
     public void loadExceptions(Runnable onDone) {
         MediaDataController.getInstance(currentAccount).loadHints(true);
-        final ArrayList<TLRPC.TL_topPeer> topPeers = new ArrayList<>(MediaDataController.getInstance(currentAccount).hints);
+        final ArrayList<TLRPC.TL_topPeer> topPeers = SparkNetwork.PERSONAL ? new ArrayList<>() : new ArrayList<>(MediaDataController.getInstance(currentAccount).hints);
         MessagesStorage.getInstance(currentAccount).getStorageQueue().postRunnable(() -> {
             ArrayList<NotificationException> usersResult = new ArrayList<>();
             ArrayList<NotificationException> chatsResult = new ArrayList<>();
@@ -533,7 +534,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     type = NotificationsController.TYPE_STORIES;
                     exceptions = exceptionStories;
                     autoExceptions = exceptionAutoStories;
-                    enabled = getNotificationsSettings().getBoolean("EnableAllStories", false);
+                    enabled = getNotificationsSettings().getBoolean("EnableAllStories", true);
                 } else if (position == reactionsRow) {
                     type = NotificationsController.TYPE_REACTIONS_MESSAGES;
                     exceptions = null;
@@ -554,7 +555,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                         if (type == NotificationsController.TYPE_STORIES) {
                             SharedPreferences.Editor edit = getNotificationsSettings().edit();
                             if (enabledFinal) {
-                                edit.remove("EnableAllStories");
+                                edit.putBoolean("EnableAllStories", false);
                             } else {
                                 edit.putBoolean("EnableAllStories", true);
                             }
@@ -1083,7 +1084,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                         text = getString(R.string.NotificationStories);
                         exceptions = exceptionStories;
                         autoExceptions = exceptionAutoStories;
-                        offUntil = preferences.getBoolean("EnableAllStories", false) ? 0 : Integer.MAX_VALUE;
+                        offUntil = preferences.getBoolean("EnableAllStories", true) ? 0 : Integer.MAX_VALUE;
                         icon = R.drawable.msg_menu_stories;
                     } else if (position == reactionsRow) {
                         text = getString(R.string.NotificationReactions);

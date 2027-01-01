@@ -18335,7 +18335,9 @@ public class MessagesController extends BaseController implements NotificationCe
                             message.localUserName = LocaleController.getString(R.string.PushReactStoryHiddenSender);
                         }
                         messageObjects.add(message);
-                        getNotificationsController().processNewMessages(messageObjects, true, false, null);
+                        if (SparkNotices.wantsStoryReaction(currentAccount, dialogId)) {
+                            getNotificationsController().processNewMessages(messageObjects, true, true, null);
+                        }
                     } else if (baseUpdate instanceof TL_update.TL_updateStarsBalance) {
                         TL_update.TL_updateStarsBalance update = (TL_update.TL_updateStarsBalance) baseUpdate;
                         final boolean ton = update.balance instanceof TL_stars.TL_starsTonAmount;
@@ -18858,6 +18860,7 @@ public class MessagesController extends BaseController implements NotificationCe
                             MessageObject.addPaidReactions(currentAccount, update.reactions, (int) pendingPaid, starsController.getPaidReactionsDialogId(StarsController.MessageId.from(dialogId, update.msg_id), update.reactions), true);
                         }
                         getNotificationCenter().postNotificationName(NotificationCenter.didUpdateReactions, dialogId, update.msg_id, update.reactions);
+                        SparkNotices.reaction(currentAccount, dialogId, update);
                     } else if (baseUpdate instanceof TL_update.TL_updateMessageExtendedMedia) {
                         TL_update.TL_updateMessageExtendedMedia extendedMedia = (TL_update.TL_updateMessageExtendedMedia) baseUpdate;
                         getNotificationCenter().postNotificationName(NotificationCenter.didUpdateExtendedMedia, DialogObject.getPeerDialogId(extendedMedia.peer), extendedMedia.msg_id, extendedMedia.extended_media);
@@ -19852,6 +19855,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markReactionsAsRead(long dialogId, long topicId) {
+        SparkNotices.seen(currentAccount, dialogId, 0);
         if (topicId == 0) {
             TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
             if (dialog != null) {

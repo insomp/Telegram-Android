@@ -172,7 +172,7 @@ public class ProfileNotificationsActivity extends BaseFragment implements Notifi
         storiesRow = -1;
         if (!DialogObject.isEncryptedDialog(dialogId)) {
             previewRow = rowCount++;
-            if (org.telegram.messenger.SparkNetwork.EXTRAS && DialogObject.isUserDialog(dialogId)) {
+            if (org.telegram.messenger.SparkNetwork.PERSONAL && DialogObject.isUserDialog(dialogId)) {
                 storiesRow = rowCount++;
             }
         } else {

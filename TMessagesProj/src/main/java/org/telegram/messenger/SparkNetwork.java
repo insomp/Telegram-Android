@@ -27,11 +27,18 @@ public final class SparkNetwork {
     /** Privacy settings for what this network does not have: phone numbers, birthdays, gifts, music, paid messages. */
     public static final boolean PRIVACY_EXTRAS = false;
     /**
-     * Other things that Telegram's servers have and this one does not: colors of names and profiles, themes of a single
-     * chat, tags of members, help with texts from an AI, own notification sounds, birthdays and channels on profiles,
-     * accounts that delete themselves.
+     * Other things that Telegram's servers have and this one does not: help with texts from an AI, live stories,
+     * accounts that delete themselves, notes when a contact joins.
      */
     public static final boolean EXTRAS = false;
+    /**
+     * What makes people, groups and chats look and sound different: colors, backgrounds of single chats, tags of members,
+     * own notification sounds, birthdays, music and channels on profiles; also the filter for spam, and notifications
+     * of stories and reactions. What Telegram sells of it is for everybody here.
+     */
+    public static final boolean PERSONAL = true;
+    /** Emoji that are pictures of their own: in messages, as a reaction, next to a name, or as a pattern behind it. */
+    public static final boolean CUSTOM_EMOJI = false;
     /**
      * What Telegram has for stories only with Premium and this server for everybody: how long they are shown, links on
      * them, and several stories from one long video.

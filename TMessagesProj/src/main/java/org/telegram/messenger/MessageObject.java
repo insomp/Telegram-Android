@@ -746,6 +746,7 @@ public class MessageObject {
             }
         }
         if (changed) {
+            SparkNotices.seen(currentAccount, getDialogId(), messageOwner.id);
             MessagesStorage.getInstance(currentAccount).markMessageReactionsAsRead(messageOwner.dialog_id, getTopicId(currentAccount, messageOwner), messageOwner.id);
         }
     }

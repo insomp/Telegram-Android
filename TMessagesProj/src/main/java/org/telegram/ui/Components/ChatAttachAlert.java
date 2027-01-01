@@ -1537,7 +1537,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
     private boolean videosEnabled = true;
     private boolean musicEnabled = true;
     private boolean pollsEnabled = true;
-    private boolean todoEnabled = false; // the server has no checklists
+    private boolean todoEnabled = true;
     private boolean plainTextEnabled = true;
 
     public boolean restrictEphemeralMessageTypes;
@@ -4557,7 +4557,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             currentAttachLayout.scrollToTop();
             return;
         }
-        if (layout == todoLayout && !UserConfig.getInstance(currentAccount).isPremium()) {
+        if (layout == todoLayout && !org.telegram.messenger.SparkNetwork.PERSONAL && !UserConfig.getInstance(currentAccount).isPremium()) {
             new PremiumFeatureBottomSheet(baseFragment, PremiumPreviewFragment.PREMIUM_FEATURE_TODO, false).show();
             return;
         }
@@ -7833,10 +7833,12 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 videosEnabled = ChatObject.canSendVideo(chat);
                 musicEnabled = ChatObject.canSendMusic(chat);
                 pollsEnabled = ChatObject.canSendPolls(chat);
+                todoEnabled = !ChatObject.isChannelAndNotMegaGroup(chat) && ChatObject.canSendPolls(chat);
                 plainTextEnabled = ChatObject.canSendPlain(chat);
                 documentsEnabled = ChatObject.canSendDocument(chat);
             } else {
                 pollsEnabled = !(baseFragment instanceof ChatActivity) || ((ChatActivity) baseFragment).getCurrentEncryptedChat() == null;
+                todoEnabled = pollsEnabled;
             }
         }
 
@@ -8483,7 +8485,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                     naturalWidths.put(position, (int) attachButton.glassTabView.measureAttachTabWidth());
                     attachButton.glassTabView.setAdditionalWidth(getAdditionalWidth(position));
                     attachButton.glassTabView.setCounter(err ? "!" : null, err, false);
-                    attachButton.glassTabView.setPremiumBadge(needPremium && !UserConfig.getInstance(currentAccount).isPremium());
+                    attachButton.glassTabView.setPremiumBadge(needPremium && !org.telegram.messenger.SparkNetwork.PERSONAL && !UserConfig.getInstance(currentAccount).isPremium());
                     // a recycled button (a rebind of all, e.g. after a permission prompt) takes this tab's selection
                     attachButton.updateCheckedState(false);
                     break;

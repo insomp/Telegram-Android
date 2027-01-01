@@ -48,6 +48,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.utils.wallpaper.WallpaperFiles;
+import org.telegram.messenger.SparkNetwork;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
@@ -1018,32 +1019,32 @@ public class ChannelColorActivity extends BaseFragment implements NotificationCe
         rowsCount = 0;
         messagesPreviewRow = rowsCount++;
         replyColorListRow = rowsCount++;
-        replyEmojiRow = rowsCount++;
+        replyEmojiRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
         replyHintRow = rowsCount++;
         wallpaperThemesRow = rowsCount++;
         wallpaperRow = rowsCount++;
         wallpaperHintRow = rowsCount++;
         profilePreviewRow = rowsCount++;
         profileColorGridRow = rowsCount++;
-        profileEmojiRow = rowsCount++;
+        profileEmojiRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
         if (selectedProfileEmoji != 0 || selectedProfileColor >= 0 || selectedStatusEmoji instanceof TLRPC.TL_emojiStatusCollectible) {
             boolean wasButton = removeProfileColorRow >= 0;
             removeProfileColorRow = rowsCount++;
             if (!wasButton && adapter != null) {
                 adapter.notifyItemInserted(removeProfileColorRow);
-                adapter.notifyItemChanged(profileEmojiRow);
+                if (profileEmojiRow >= 0) adapter.notifyItemChanged(profileEmojiRow);
             }
         } else {
             int wasIndex = removeProfileColorRow;
             removeProfileColorRow = -1;
             if (wasIndex >= 0 && adapter != null) {
                 adapter.notifyItemRemoved(wasIndex);
-                adapter.notifyItemChanged(profileEmojiRow);
+                if (profileEmojiRow >= 0) adapter.notifyItemChanged(profileEmojiRow);
             }
         }
         profileHintRow = rowsCount++;
-        statusEmojiRow = rowsCount++;
-        statusHintRow = rowsCount++;
+        statusEmojiRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
+        statusHintRow = SparkNetwork.CUSTOM_EMOJI ? rowsCount++ : -1;
     }
 
     protected int getProfileInfoStrRes() {
@@ -1547,6 +1548,7 @@ public class ChannelColorActivity extends BaseFragment implements NotificationCe
                 textInfo2.setText(LocaleController.getString(R.string.BoostingGroupBoostWhatAreBoosts));
                 infoLayout.addView(textInfo1);
                 infoLayout.addView(textInfo2, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 3,0,0,0));
+                infoLayout.setVisibility(SparkNetwork.PERSONAL ? GONE : VISIBLE); // nothing needs boosts here
                 addView(infoLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
             }
         }
