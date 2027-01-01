@@ -507,7 +507,9 @@ public class ChatThemeController extends BaseController {
         }
         if (a instanceof TLRPC.TL_wallPaperNoFile && b instanceof TLRPC.TL_wallPaperNoFile) {
             if (a.settings != null && b.settings != null) {
-                return TextUtils.equals(getWallpaperEmoticon(a), getWallpaperEmoticon(b));
+                // colors have no emoticon, and those that somebody mixed have no id
+                return TextUtils.equals(getWallpaperEmoticon(a), getWallpaperEmoticon(b)) && (!isNotEmoticonWallpaper(a) ||
+                    a.id == b.id && TextUtils.equals(org.telegram.ui.ChatBackgroundDrawable.hash(a.settings), org.telegram.ui.ChatBackgroundDrawable.hash(b.settings)));
             }
             return a.id == b.id;
         }
