@@ -75,6 +75,9 @@ public class StoryModeTabs extends FrameLayout implements FlashViews.Invertable 
         layout.addView(liveLayout, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, Gravity.FILL_VERTICAL, 0, 0, 6.66f, 0));
         liveLayout.setOnClickListener(v -> switchModeInternal(-1));
         ScaleStateListAnimator.apply(liveLayout);
+        if (!org.telegram.messenger.SparkNetwork.EXTRAS) { // the server has no live stories
+            liveLayout.setVisibility(GONE);
+        }
 
         photoLayout = new FrameLayout(context);
         photo = new TextView(context);

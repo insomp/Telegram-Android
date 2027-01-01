@@ -1993,7 +1993,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                         }
                         String finalName = name;
                         if (!UserObject.isService(dialogId) && !isBotsPreview()) {
-                            if (!muted) {
+                            if (!org.telegram.messenger.SparkNetwork.EXTRAS) {
+                                // The server wakes no phone for a new story, so there is nothing to mute.
+                            } else if (!muted) {
                                 ActionBarMenuSubItem item = ActionBarMenuItem.addItem(popupLayout, R.drawable.msg_mute, getString(R.string.NotificationsStoryMute2), false, resourcesProvider);
                                 item.setOnClickListener(v -> {
                                     MessagesController.getNotificationsSettings(currentAccount).edit().putBoolean("stories_" + key, false).apply();

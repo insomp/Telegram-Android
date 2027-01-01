@@ -32,6 +32,11 @@ public final class SparkNetwork {
      * accounts that delete themselves.
      */
     public static final boolean EXTRAS = false;
+    /**
+     * What Telegram has for stories only with Premium and this server for everybody: how long they are shown, links on
+     * them, and several stories from one long video.
+     */
+    public static final boolean STORIES_FOR_ALL = true;
     /** Klipy, where the server finds GIFs, asks for these words in the search field. */
     public static final String GIF_SEARCH_HINT = "Search KLIPY";
 

@@ -13,6 +13,7 @@ import android.os.SystemClock;
 import org.telegram.messenger.utils.ImmutableByteArrayOutputStream;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.NativeByteBuffer;
+import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.Vector;
@@ -122,6 +123,7 @@ public class FileLoadOperation {
         private boolean forceSmallChunk;
         public boolean cancelling, cancelled;
         public Runnable whenCancelled;
+        private CloudFiles.Load cloud;
     }
 
     public static class Range {
@@ -256,6 +258,7 @@ public class FileLoadOperation {
     private RandomAccessFile fileReadStream;
     private byte[] cdnCheckBytes;
     private boolean requestingCdnOffsets;
+    private int cloudRefusals;
 
     public final ArrayList<Integer> uiRequestTokens = new ArrayList<>();
     public ArrayList<RequestInfo> requestInfos;
@@ -908,7 +911,7 @@ public class FileLoadOperation {
                         requestedBytesCount -= currentDownloadChunkSize;
                         removePart(notRequestedBytesRanges, priorityRequestInfo.offset, priorityRequestInfo.offset + currentDownloadChunkSize);
                         if (priorityRequestInfo.requestToken != 0) {
-                            ConnectionsManager.getInstance(currentAccount).cancelRequest(priorityRequestInfo.requestToken, true);
+                            cancelRequest(priorityRequestInfo, null);
                             requestsCount--;
                         }
                         if (BuildVars.DEBUG_VERSION) {
@@ -1456,6 +1459,43 @@ public class FileLoadOperation {
         }
     }
 
+    private void cancelRequest(RequestInfo requestInfo, Runnable onCancelled) {
+        if (requestInfo.cloud != null) {
+            requestInfo.cloud.cancel();
+            requestInfo.cloud = null;
+            if (onCancelled != null) {
+                Utilities.stageQueue.postRunnable(onCancelled);
+            }
+        } else if (onCancelled != null) {
+            ConnectionsManager.getInstance(currentAccount).cancelRequest(requestInfo.requestToken, true, onCancelled);
+        } else {
+            ConnectionsManager.getInstance(currentAccount).cancelRequest(requestInfo.requestToken, true);
+        }
+    }
+
+    /** Loads one part with a link that the server gave, and goes on with it as with an answer of the server. */
+    private void loadFromCloud(RequestInfo requestInfo, String link, RequestDelegate onResponse) {
+        requestInfo.cloud = CloudFiles.load(link, requestInfo.offset, requestInfo.chunkSize, (part, refused) -> {
+            requestInfo.cloud = null;
+            if (part != null) {
+                onResponse.run(part, null);
+                return;
+            }
+            if (refused) {
+                cloudRefusals++;
+                CloudFiles.forget(CloudFiles.name(location));
+            }
+            if (!requestInfos.contains(requestInfo)) {
+                return;
+            }
+            if (requestInfo == priorityRequestInfo) {
+                priorityRequestInfo = null;
+            }
+            clearOperation(requestInfo, false, false);
+            startDownloadRequest(requestInfo.connectionType);
+        });
+    }
+
     private void cancelRequests(Runnable fullyCancelled) {
         FileLog.d("cancelRequests" + (fullyCancelled != null ? " with callback" : ""));
         if (requestInfos != null) {
@@ -1468,7 +1508,7 @@ public class FileLoadOperation {
                     if (fullyCancelled == null) {
                         requestInfo.cancelled = true;
                         FileLog.d("cancelRequests cancel " + requestInfo.requestToken);
-                        ConnectionsManager.getInstance(currentAccount).cancelRequest(requestInfo.requestToken, true);
+                        cancelRequest(requestInfo, null);
                     } else {
                         requestInfo.whenCancelled = () -> {
                             requestInfo.whenCancelled = null;
@@ -1480,7 +1520,7 @@ public class FileLoadOperation {
                         };
                         waitingForCancelledCount[0]++;
                         FileLog.d("cancelRequests cancel " + requestInfo.requestToken + " with callback");
-                        ConnectionsManager.getInstance(currentAccount).cancelRequest(requestInfo.requestToken, true, () -> {
+                        cancelRequest(requestInfo, () -> {
                             if (requestInfo.whenCancelled != null) {
                                 requestInfo.whenCancelled.run();
                             }
@@ -2215,13 +2255,13 @@ public class FileLoadOperation {
                         cancelledRequestInfos.remove(info);
                         info.cancelled = true;
                     };
-                    ConnectionsManager.getInstance(currentAccount).cancelRequest(info.requestToken, true, () -> {
+                    cancelRequest(info, () -> {
                         if (info.whenCancelled != null) {
                             info.whenCancelled.run();
                         }
                     });
                 } else {
-                    ConnectionsManager.getInstance(currentAccount).cancelRequest(info.requestToken, true);
+                    cancelRequest(info, null);
                     info.cancelled = true;
                 }
                 // Counted to reconnect connections held up by cancelled responses, see getMaxCancelledBytesPerConnection().
@@ -2466,7 +2506,7 @@ public class FileLoadOperation {
                     req.location = location;
                     req.offset = downloadOffset;
                     req.limit = currentDownloadChunkSize;
-                    req.cdn_supported = true;
+                    req.cdn_supported = cloudRefusals < 2 && CloudFiles.usable();
                     request = req;
                 }
             }
@@ -2522,10 +2562,25 @@ public class FileLoadOperation {
             }
             flags |= ConnectionsManager.RequestFlagListenAfterCancel;
             int datacenterId = isCdn ? cdnDatacenterId : this.datacenterId;
-            final int requestToken = requestInfo.requestToken = ConnectionsManager.getInstance(currentAccount).sendRequestSync(request, (response, error) -> {
+            final RequestDelegate[] again = new RequestDelegate[1];
+            final RequestDelegate onResponse = again[0] = (response, error) -> {
                 if (requestInfo.cancelled) {
                     FileLog.e("received chunk but definitely cancelled offset=" + requestInfo.offset + " size=" + requestInfo.chunkSize + " token=" + requestInfo.requestToken);
                     return;
+                }
+                if (response instanceof TLRPC.TL_upload_fileCdnRedirect) {
+                    final String link = CloudFiles.read((TLRPC.TL_upload_fileCdnRedirect) response);
+                    if (link != null) {
+                        CloudFiles.remember(CloudFiles.name(location), link);
+                        if (requestInfo.cancelling) {
+                            if (requestInfo.whenCancelled != null) {
+                                requestInfo.whenCancelled.run();
+                            }
+                        } else if (requestInfos.contains(requestInfo)) {
+                            loadFromCloud(requestInfo, link, again[0]);
+                        }
+                        return;
+                    }
                 }
                 if (requestInfo.cancelling) {
                     FileLog.e("received cancelled chunk after cancelRequests! offset=" + requestInfo.offset + " size=" + requestInfo.chunkSize + " token=" + requestInfo.requestToken);
@@ -2688,11 +2743,21 @@ public class FileLoadOperation {
                         requestInfo.whenCancelled.run();
                     }
                 }
-            }, null, null, flags, datacenterId, connectionType, isLast);
+            };
+            final String cloudLink = request instanceof TLRPC.TL_upload_getFile && cloudRefusals < 2 ? CloudFiles.link(CloudFiles.name(location)) : null;
+            final int requestToken;
+            if (cloudLink != null) {
+                requestToken = requestInfo.requestToken = -1;
+                loadFromCloud(requestInfo, cloudLink, onResponse);
+            } else {
+                requestToken = requestInfo.requestToken = ConnectionsManager.getInstance(currentAccount).sendRequestSync(request, onResponse, null, null, flags, datacenterId, connectionType, isLast);
+            }
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("debug_loading: " + cacheFileFinal.getName() + " dc=" + datacenterId + " send reqId " + requestInfo.requestToken + " offset=" + requestInfo.offset + " conType=" + connectionType + " priority=" + priority);
             }
-            AndroidUtilities.runOnUIThread(() -> uiRequestTokens.add(requestToken));
+            if (cloudLink == null) {
+                AndroidUtilities.runOnUIThread(() -> uiRequestTokens.add(requestToken));
+            }
             requestsCount++;
             if (downloadRequestPacer != null) {
                 long now = SystemClock.uptimeMillis();

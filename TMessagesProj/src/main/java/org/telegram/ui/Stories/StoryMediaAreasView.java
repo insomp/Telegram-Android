@@ -277,7 +277,9 @@ public class StoryMediaAreasView extends FrameLayout implements View.OnClickList
                 }
             };
             fragment.fromStories = true;
-            fragment.searchStories(selectedArea.mediaArea);
+            if (org.telegram.messenger.SparkNetwork.EXTRAS) { // the server does not search stories by place
+                fragment.searchStories(selectedArea.mediaArea);
+            }
             fragment.setResourceProvider(resourcesProvider);
             TLRPC.TL_message message = new TLRPC.TL_message();
             if (selectedArea.mediaArea instanceof TL_stories.TL_mediaAreaVenue) {

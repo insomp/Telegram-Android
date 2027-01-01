@@ -98,7 +98,7 @@ public class CaptionStory extends CaptionContainerView {
                 }
             };
 
-            final boolean isPremium = UserConfig.getInstance(currentAccount).isPremium();
+            final boolean isPremium = org.telegram.messenger.SparkNetwork.STORIES_FOR_ALL || UserConfig.getInstance(currentAccount).isPremium();
 
             Utilities.Callback<Integer> showPremiumHint = isPremium ? null : period -> {
                 if (onPremiumHintShow != null) {

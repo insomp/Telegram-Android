@@ -182,7 +182,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         privateRow = rowCount++;
         groupRow = rowCount++;
         channelsRow = rowCount++;
-        storiesRow = rowCount++;
+        storiesRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
         reactionsRow = org.telegram.messenger.SparkNetwork.EXTRAS ? rowCount++ : -1;
         notificationsSection2Row = rowCount++;
 
@@ -434,7 +434,9 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     adapter.notifyItemChanged(privateRow);
                     adapter.notifyItemChanged(groupRow);
                     adapter.notifyItemChanged(channelsRow);
-                    adapter.notifyItemChanged(storiesRow);
+                    if (storiesRow >= 0) {
+                        adapter.notifyItemChanged(storiesRow);
+                    }
                 }
 
                 if (onDone != null) {

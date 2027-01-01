@@ -2078,7 +2078,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                     return widgetId == WIDGET_PHOTO;
                 }
                 if (widgetId == WIDGET_WEATHER) {
-                    boolean hasWeather = false;
+                    boolean hasWeather = !org.telegram.messenger.SparkNetwork.EXTRAS; // the server has no weather
                     for (int i = 0; i < entitiesView.getChildCount(); ++i) {
                         if (entitiesView.getChildAt(i) instanceof WeatherView) {
                             hasWeather = true;
@@ -2178,7 +2178,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                 appearAnimation(reactionWidget);
                 return true;
             } else if (widgetId == EmojiBottomSheet.WIDGET_LINK) {
-                if (!UserConfig.getInstance(currentAccount).isPremium()) {
+                if (!org.telegram.messenger.SparkNetwork.STORIES_FOR_ALL && !UserConfig.getInstance(currentAccount).isPremium()) {
                     try {
                         alert.container.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                     } catch (Exception ignored) {}

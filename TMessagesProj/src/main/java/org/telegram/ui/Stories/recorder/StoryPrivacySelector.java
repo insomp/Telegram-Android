@@ -496,7 +496,7 @@ public class StoryPrivacySelector extends View {
         entry.privacy = getSaved(currentAccount);
         entry.privacyRules.clear();
         entry.privacyRules.addAll(entry.privacy.rules);
-        if (UserConfig.getInstance(currentAccount).isPremium()) {
+        if (org.telegram.messenger.SparkNetwork.STORIES_FOR_ALL || UserConfig.getInstance(currentAccount).isPremium()) {
             entry.period = MessagesController.getInstance(currentAccount).getMainSettings().getInt("story_period", 86400);
         } else {
             entry.period = 86400;
