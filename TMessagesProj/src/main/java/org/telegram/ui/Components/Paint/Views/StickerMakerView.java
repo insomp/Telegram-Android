@@ -32,6 +32,7 @@ import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
@@ -1311,6 +1312,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
             String location = (String) args[0];
             if (stickerUploader != null && location.equalsIgnoreCase(stickerUploader.finalPath)) {
                 hideLoadingDialog();
+                failed(stickerUploader);
             }
         } else if (id == NotificationCenter.filePreparingStarted) {
             if (stickerUploader == null) return;
@@ -1337,6 +1339,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
             if (stickerUploader == null) return;
             if (args[0] == stickerUploader.messageObject) {
                 hideLoadingDialog();
+                failed(stickerUploader);
             }
         }
     }
@@ -1445,13 +1448,30 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
             } else {
                 hideLoadingDialog();
                 showError(error);
+                failed(stickerUploader);
             }
         }), ConnectionsManager.RequestFlagFailOnServerErrors);
+    }
+
+    // The window that asks for the name of a new pack waits for an answer.
+    private void failed(StickerUploader uploader) {
+        if (uploader.whenDone != null) {
+            if (stickerUploader == uploader) {
+                stickerUploader = null; // or the next try would delete the picture that it needs
+            }
+            uploader.whenDone.run(false);
+            uploader.whenDone = null;
+        }
     }
 
     private void showError(TLRPC.TL_error error) {
         if (error != null) {
             if ("PACK_TITLE_INVALID".equals(error.text)) {
+                return;
+            }
+            if (stickerUploader != null && stickerUploader.whenDone != null) {
+                // a bulletin would be behind the window that asks for the name
+                Toast.makeText(getContext(), LocaleController.formatString(R.string.UnknownErrorCode, error.text), Toast.LENGTH_LONG).show();
                 return;
             }
             BulletinFactory.of((FrameLayout) getParent(), resourcesProvider).createErrorBulletin(error.text).show();

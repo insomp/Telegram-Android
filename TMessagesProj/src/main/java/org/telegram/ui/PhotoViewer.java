@@ -8353,6 +8353,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                             videoEditedInfo1.estimatedSize = 256 * 1024;
                         }
                         TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(canvasBitmap, Bitmap.CompressFormat.WEBP, stickerMaxSize, stickerMaxSize, 100, false, 101, 101);
+                        if (FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(size, "webp", true).length() > 256 * 1024) {
+                            // at 100 nothing is lost, which makes a photo large; at 95 one does not see it
+                            TLRPC.PhotoSize smaller = ImageLoader.scaleAndSaveImage(canvasBitmap, Bitmap.CompressFormat.WEBP, stickerMaxSize, stickerMaxSize, 95, false, 101, 101);
+                            if (smaller != null) {
+                                size = smaller;
+                            }
+                        }
                         final String fullStickerPath = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(size, "webp", true).toString();
                         if (videoEditedInfo1 != null) {
                             videoEditedInfo1.originalPath = fullStickerPath;
