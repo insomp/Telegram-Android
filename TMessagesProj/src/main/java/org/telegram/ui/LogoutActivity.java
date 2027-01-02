@@ -33,6 +33,10 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.UserObject;
+import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -70,6 +74,8 @@ public class LogoutActivity extends BaseFragment {
     private int alternativeSectionRow;
     private int logoutRow;
     private int logoutSectionRow;
+    private int deleteRow;
+    private int deleteSectionRow;
     private int rowCount;
 
     @Override
@@ -94,6 +100,8 @@ public class LogoutActivity extends BaseFragment {
         alternativeSectionRow = rowCount++;
         logoutRow = rowCount++;
         logoutSectionRow = rowCount++;
+        deleteRow = rowCount++;
+        deleteSectionRow = rowCount++;
 
         return true;
     }
@@ -164,6 +172,8 @@ public class LogoutActivity extends BaseFragment {
                     return;
                 }
                 showLogOutDialog();
+            } else if (position == deleteRow) {
+                askDeleteAccount(LogoutActivity.this);
             }
         });
         listView.setSections();
@@ -230,6 +240,43 @@ public class LogoutActivity extends BaseFragment {
             .show();
     }
 
+    /** Deletes the account of a screen for good, after a question and, if it has one, the two-step password. */
+    public static void askDeleteAccount(BaseFragment fragment) {
+        if (fragment.getParentActivity() == null) return;
+        AlertDialog dialog = new AlertDialog.Builder(fragment.getParentActivity())
+            .setTitle(getString(R.string.DeleteAccountNow))
+            .setMessage(AndroidUtilities.replaceTags(formatString(R.string.DeleteAccountNowText, UserObject.getPublicUsername(fragment.getUserConfig().getCurrentUser()))))
+            .setPositiveButton(getString(R.string.Delete), (d, which) -> deleteAccount(fragment, null, null))
+            .setNegativeButton(getString(R.string.Cancel), null)
+            .create();
+        fragment.showDialog(dialog);
+        dialog.redPositive();
+    }
+
+    /** Without the password first: the server says if it wants one. */
+    private static void deleteAccount(BaseFragment from, TLRPC.InputCheckPasswordSRP password, TwoStepVerificationActivity passwordFragment) {
+        TL_account.deleteAccountNow req = new TL_account.deleteAccountNow();
+        req.reason = "Manual";
+        req.password = password;
+        from.getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (error == null && response instanceof TLRPC.TL_boolTrue) {
+                from.getMessagesController().performLogout(0);
+                return;
+            }
+            if (passwordFragment != null) {
+                passwordFragment.needHideProgress();
+                passwordFragment.finishFragment();
+            }
+            if (error != null && password == null && "PASSWORD_HASH_INVALID".equals(error.text)) {
+                TwoStepVerificationActivity fragment = new TwoStepVerificationActivity();
+                fragment.setDelegate(0, srp -> deleteAccount(from, srp, fragment));
+                from.presentFragment(fragment);
+            } else {
+                AlertsCreator.showSimpleAlert(from, getString(R.string.AppName), getString(R.string.ErrorOccurred) + (error == null ? "" : "\n" + error.text));
+            }
+        }), ConnectionsManager.RequestFlagFailOnServerErrors);
+    }
+
     @Override
     protected void onDialogDismiss(Dialog dialog) {
         DownloadController.getInstance(currentAccount).checkAutodownloadSettings();
@@ -286,6 +333,9 @@ public class LogoutActivity extends BaseFragment {
                     if (position == logoutRow) {
                         ThemeBind.textColor(view.getTextView(), Theme.key_text_RedRegular);
                         view.setText(getString(R.string.LogOutTitle), false);
+                    } else if (position == deleteRow) {
+                        ThemeBind.textColor(view.getTextView(), Theme.key_text_RedRegular);
+                        view.setText(getString(R.string.DeleteAccountNow), false);
                     }
                     break;
                 }
@@ -293,6 +343,8 @@ public class LogoutActivity extends BaseFragment {
                     TextInfoPrivacyCell view = (TextInfoPrivacyCell) holder.itemView;
                     if (position == logoutSectionRow) {
                         view.setText(getString(R.string.LogOutInfo));
+                    } else if (position == deleteSectionRow) {
+                        view.setText(getString(R.string.DeleteAccountNowInfo));
                     }
                     break;
                 }
@@ -302,7 +354,7 @@ public class LogoutActivity extends BaseFragment {
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
-            return position == addAccountRow || position == passcodeRow || position == cacheRow || position == phoneRow || position == supportRow || position == logoutRow;
+            return position == addAccountRow || position == passcodeRow || position == cacheRow || position == phoneRow || position == supportRow || position == logoutRow || position == deleteRow;
         }
 
         @Override
@@ -348,7 +400,7 @@ public class LogoutActivity extends BaseFragment {
                 return 1;
             } else if (position == alternativeSectionRow) {
                 return 2;
-            } else if (position == logoutRow) {
+            } else if (position == logoutRow || position == deleteRow) {
                 return 3;
             } else {
                 return 4;

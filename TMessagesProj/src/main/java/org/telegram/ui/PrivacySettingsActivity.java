@@ -346,7 +346,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     return;
                 }
                 if (!SparkNetwork.EXTRAS) {
-                    askDeleteAccount();
+                    LogoutActivity.askDeleteAccount(this);
                     return;
                 }
                 int ttl = getContactsController().getDeleteAccountTTL();
@@ -721,41 +721,6 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                 listAdapter.notifyItemChanged(autoDeleteMesages);
             }
         }
-    }
-
-    private void askDeleteAccount() {
-        AlertDialog dialog = new AlertDialog.Builder(getParentActivity())
-            .setTitle(getString(R.string.DeleteAccountNow))
-            .setMessage(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.DeleteAccountNowText, UserObject.getPublicUsername(getUserConfig().getCurrentUser()))))
-            .setPositiveButton(getString(R.string.Delete), (d, which) -> deleteAccount(null, null))
-            .setNegativeButton(getString(R.string.Cancel), null)
-            .create();
-        showDialog(dialog);
-        dialog.redPositive();
-    }
-
-    /** Without the password first: the server says if it wants one. */
-    private void deleteAccount(TLRPC.InputCheckPasswordSRP password, TwoStepVerificationActivity passwordFragment) {
-        TL_account.deleteAccountNow req = new TL_account.deleteAccountNow();
-        req.reason = "Manual";
-        req.password = password;
-        getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            if (error == null && response instanceof TLRPC.TL_boolTrue) {
-                getMessagesController().performLogout(0);
-                return;
-            }
-            if (passwordFragment != null) {
-                passwordFragment.needHideProgress();
-                passwordFragment.finishFragment();
-            }
-            if (error != null && password == null && "PASSWORD_HASH_INVALID".equals(error.text)) {
-                TwoStepVerificationActivity fragment = new TwoStepVerificationActivity();
-                fragment.setDelegate(0, srp -> deleteAccount(srp, fragment));
-                presentFragment(fragment);
-            } else {
-                AlertsCreator.showSimpleAlert(this, getString(R.string.AppName), getString(R.string.ErrorOccurred) + (error == null ? "" : "\n" + error.text));
-            }
-        }), ConnectionsManager.RequestFlagFailOnServerErrors);
     }
 
     private void updateRows() {
