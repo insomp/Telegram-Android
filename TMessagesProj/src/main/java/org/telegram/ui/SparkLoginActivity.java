@@ -174,6 +174,13 @@ public class SparkLoginActivity extends BaseFragment {
         signatureField.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         signatureField.setTypeface(Typeface.MONOSPACE);
         signatureOutline = addField(context, layout, signatureField, getString(R.string.SparkSignature));
+        // A long signature scrolls. The space around it is outside of the field, as the text would be drawn over the frame and the label otherwise.
+        signatureField.setPadding(dp(16), dp(2), dp(16), dp(2));
+        signatureField.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 0, 14, 0, 14));
+        signatureOutline.setOnClickListener(v -> {
+            signatureField.requestFocus();
+            AndroidUtilities.showKeyboard(signatureField);
+        });
         errors[STEP_SIGN] = addError(context, layout);
         signButton = addButton(context, layout, getString(R.string.SparkLoginButton), v -> sendSignature());
     }
@@ -711,6 +718,7 @@ public class SparkLoginActivity extends BaseFragment {
 
         if (getParentActivity() instanceof LaunchActivity) {
             if (newAccount) {
+                keepConnected(false); // switching does that from here on
                 newAccount = false;
                 ((LaunchActivity) getParentActivity()).switchToAccount(currentAccount, true, obj -> createMain(afterSignup));
                 finishFragment();
@@ -733,10 +741,23 @@ public class SparkLoginActivity extends BaseFragment {
 
     // --- the fragment
 
+    private boolean connected;
+
+    /**
+     * Only the account that is shown has a connection that stays. That of an account which is being added is cut after
+     * ten seconds, as if the app was in the background, and what was sent just then never gets an answer.
+     */
+    private void keepConnected(boolean value) {
+        if (!newAccount || connected == value) return;
+        connected = value;
+        getConnectionsManager().setAppPaused(!value, false);
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         resumed = true;
+        keepConnected(true);
         AndroidUtilities.requestAdjustResize(getParentActivity(), classGuid);
         schedulePoll();
     }
@@ -745,6 +766,7 @@ public class SparkLoginActivity extends BaseFragment {
     public void onPause() {
         super.onPause();
         resumed = false;
+        keepConnected(false);
         AndroidUtilities.cancelRunOnUIThread(poll);
     }
 
