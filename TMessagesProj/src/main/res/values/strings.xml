@@ -2490,7 +2490,7 @@
     <string name="LanguageSame">You are already using this language pack (**%1$s**). You can change your language at any time in Settings.</string>
     <string name="LanguageUnknownCustomAlert">Unfortunately, this custom language pack (**%1$s**) doesn\'t contain data for Sidelane Android.</string>
     <string name="AskAQuestionInfo">Somebody from the Sidelane team answers you in a chat, so it can take a while.\n\nNever write a password, a sign-in code or the keys of your wallet there. Support does not need them and never asks for them.</string>
-    <string name="AskButton">Ask a volunteer</string>
+    <string name="AskButton">Write to Support</string>
     <string name="TelegramFAQ">Sidelane FAQ</string>
     <string name="TelegramFaq">Sidelane FAQ</string>
     <string name="TelegramFeatures">Sidelane Features</string>

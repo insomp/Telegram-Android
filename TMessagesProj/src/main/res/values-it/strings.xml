@@ -437,7 +437,6 @@
     <string name="LanguageUnsupportedError">Lingua non trovata.</string>
     <string name="LanguageSame">Stai già usando questa lingua (**%1$s**). Puoi cambiare la tua lingua in qualsiasi momento nelle Impostazioni.</string>
     <string name="LanguageUnknownCustomAlert">Sfortunatamente, questa lingua personalizzata (**%1$s**) non contiene dati per Sidelane Android.</string>
-    <string name="AskButton">Chiedi ai volontari</string>
     <string name="TelegramFAQ">FAQ Sidelane</string>
     <string name="TelegramFaq">FAQ Sidelane</string>
     <string name="TelegramFeatures">Funzioni di Sidelane</string>
