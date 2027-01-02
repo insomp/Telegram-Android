@@ -20804,7 +20804,7 @@ public class ChatActivity extends BaseFragment implements
             } else if (!MessagesController.isSupportUser(currentUser) && getContactsController().contactsDict.get(currentUser.id) == null && (getContactsController().contactsDict.size() != 0 || !getContactsController().isLoadingContacts())) {
                 // a spam-marked chat shows the SPAM badge instead of the premium star and emoji status
                 final boolean spam = isSpamMarkedDialog();
-                final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
+                final boolean premium = !spam && getMessagesController().hasBadge(currentUser);
                 final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;
                 if (!TextUtils.isEmpty(currentUser.phone)) {
                     avatarContainer.setTitle(PhoneFormat.getInstance().format("+" + currentUser.phone), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
@@ -20813,7 +20813,7 @@ public class ChatActivity extends BaseFragment implements
                 }
             } else {
                 final boolean spam = isSpamMarkedDialog();
-                avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, !spam && getMessagesController().isPremiumUser(currentUser), !spam && !titleEmojiStatusHidden && !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated);
+                avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, !spam && getMessagesController().hasBadge(currentUser), !spam && !titleEmojiStatusHidden && !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated);
             }
         }
         setParentActivityTitle(avatarContainer.getTitleTextView().getText());
@@ -30632,7 +30632,7 @@ public class ChatActivity extends BaseFragment implements
             titleEmojiStatusHidden = suspiciousPeer;
             updateTitle(animated);
         }
-        TLRPC.EmojiStatus showEmojiStatusReport = currentUser != null && (showReport || showBlock) && !suspiciousPeer ? DialogObject.filterEmojiStatus(currentUser.emoji_status) : null;
+        TLRPC.EmojiStatus showEmojiStatusReport = currentUser != null && (showReport || showBlock) && !suspiciousPeer && !SparkNetwork.CUSTOM_EMOJI ? DialogObject.filterEmojiStatus(currentUser.emoji_status) : null;
         TL_bots.BotVerification showBotVerificationReport = (show && (showReport || showBlock) || shownBotVerification || preferences.getBoolean("dialog_bar_botver" + did, true)) ? (userInfo != null && !UserObject.isUserSelf(currentUser) && userInfo.bot_verification != null ? userInfo.bot_verification : chatInfo != null && chatInfo.bot_verification != null ? chatInfo.bot_verification : null) : null;
         long showCost = 0;
         if (ChatObject.isMonoForum(currentChat) && ChatObject.canManageMonoForum(currentAccount, currentChat)) {
@@ -31729,7 +31729,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         ArrayList<TLRPC.MessageEntity> entities;
-        final boolean isPremium = UserConfig.getInstance(currentAccount).isPremium();
+        final boolean isPremium = UserConfig.getInstance(currentAccount).canUseEmoji();
         if (!isPremium && UserConfig.getInstance(currentAccount).getClientUserId() != dialog_id && resolvedChatLink.entities != null) {
             entities = resolvedChatLink.entities.stream().filter(entity -> {
                 if (entity instanceof TLRPC.TL_messageEntityCustomEmoji) {
@@ -33972,7 +33972,7 @@ public class ChatActivity extends BaseFragment implements
                             }
                         }
 
-                        if (stickerSets.size() > 0 && !getMessagesController().premiumFeaturesBlocked()) {
+                        if (stickerSets.size() > 0 && (SparkNetwork.CUSTOM_EMOJI || !getMessagesController().premiumFeaturesBlocked())) {
                             popupLayout.addView(new ActionBarPopupWindow.GapView(contentView.getContext(), themeDelegate), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
 
                             View button = new MessageContainsEmojiButton(currentAccount, contentView.getContext(), themeDelegate, stickerSets, MessageContainsEmojiButton.EMOJI_TYPE);
@@ -41381,6 +41381,10 @@ public class ChatActivity extends BaseFragment implements
                 Browser.openUrl(getContext(), "https://" + getMessagesController().linkPrefix + "/nft/" + giftSlug);
                 return;
             }
+            if (SparkNetwork.CUSTOM_EMOJI) {
+                EmojiPacksAlert.openFor(ChatActivity.this, themeDelegate, UserObject.getEmojiStatusDocumentId(user));
+                return;
+            }
             PremiumPreviewBottomSheet premiumPreviewBottomSheet = new PremiumPreviewBottomSheet(ChatActivity.this, currentAccount, user, themeDelegate);
             int[] coords = new int[2];
             cell.getLocationOnScreen(coords);
@@ -42574,7 +42578,7 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean didPressAnimatedEmoji(ChatMessageCell cell, AnimatedEmojiSpan span) {
-            if (getMessagesController().premiumFeaturesBlocked() || span == null || span.standard) {
+            if (!SparkNetwork.CUSTOM_EMOJI && getMessagesController().premiumFeaturesBlocked() || span == null || span.standard) {
                 return false;
             }
             final long documentId = span.getDocumentId();

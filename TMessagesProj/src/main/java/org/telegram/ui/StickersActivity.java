@@ -464,7 +464,7 @@ public class StickersActivity extends BaseFragment implements NotificationCenter
                 if (stickers == null || stickers.isEmpty()) {
                     return;
                 }
-                if (set.set != null && set.set.emojis) {
+                if (set.set != null && set.set.emojis && !set.set.creator) {
                     final ArrayList<TLRPC.InputStickerSet> inputs = new ArrayList<>();
                     final TLRPC.TL_inputStickerSetID inputId = new TLRPC.TL_inputStickerSetID();
                     inputId.id = set.set.id;

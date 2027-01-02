@@ -156,6 +156,10 @@ public class ContentPreviewViewer {
 
         }
 
+        /** The same for a pack of emoji. */
+        default void newEmojiPackSelected(CharSequence name, String emoji, Utilities.Callback<Boolean> whenDone) {
+
+        }
         default void newStickerPackSelected(CharSequence name, String emoji, Utilities.Callback<Boolean> whenDone) {
 
         }
@@ -606,12 +610,17 @@ public class ContentPreviewViewer {
                     if (stickerSetCovered instanceof TLRPC.TL_stickerSetNoCovered) {
                         StickersDialogs.showNameEditorDialog(null, resourcesProvider, containerView.getContext(), (text, whenDone) -> {
                             if (delegate != null) {
-                                delegate.newStickerPackSelected(text, TextUtils.join("", selectedEmojis), whenDone != null ? success -> {
+                                final Utilities.Callback<Boolean> done = whenDone != null ? success -> {
                                     whenDone.run(success);
                                     if (success) {
                                         dismissPopupWindow();
                                     }
-                                } : null);
+                                } : null;
+                                if (stickerSetCovered == newEmojiPack) {
+                                    delegate.newEmojiPackSelected(text, TextUtils.join("", selectedEmojis), done);
+                                } else {
+                                    delegate.newStickerPackSelected(text, TextUtils.join("", selectedEmojis), done);
+                                }
                                 if (whenDone == null) {
                                     dismissPopupWindow();
                                 }
@@ -2278,7 +2287,7 @@ public class ContentPreviewViewer {
             if (response instanceof TLRPC.TL_messages_myStickers) {
                 TLRPC.TL_messages_myStickers myStickers = (TLRPC.TL_messages_myStickers) response;
                 for (TLRPC.StickerSetCovered set : myStickers.sets) {
-                    if (!set.set.emojis && !set.set.masks) {
+                    if ((!set.set.emojis || org.telegram.messenger.SparkNetwork.CUSTOM_EMOJI) && !set.set.masks) {
                         TLRPC.TL_inputStickerSetID inputStickerSetID = new TLRPC.TL_inputStickerSetID();
                         inputStickerSetID.id = set.set.id;
                         TLRPC.TL_messages_stickerSet fullSet = MediaDataController.getInstance(currentAccount).getStickerSet(inputStickerSetID, true);
@@ -2295,6 +2304,9 @@ public class ContentPreviewViewer {
         }));
     }
 
+    // The second line of the list: it makes a pack of emoji.
+    private final static TLRPC.StickerSetCovered newEmojiPack = new TLRPC.TL_stickerSetNoCovered();
+
     public RecyclerListView createMyStickerPacksListView() {
         if (parentActivity == null) {
             return null;
@@ -2302,6 +2314,9 @@ public class ContentPreviewViewer {
 
         final List<TLRPC.StickerSetCovered> stickerSetCoveredList = new ArrayList<>();
         stickerSetCoveredList.add(new TLRPC.TL_stickerSetNoCovered());
+        if (org.telegram.messenger.SparkNetwork.CUSTOM_EMOJI) {
+            stickerSetCoveredList.add(newEmojiPack);
+        }
 
         final TLRPC.TL_messages_getMyStickers request = new TLRPC.TL_messages_getMyStickers();
         request.limit = 100;
@@ -2382,11 +2397,14 @@ public class ContentPreviewViewer {
         public void bind(TLRPC.StickerSetCovered cover) {
             this.cover = cover;
             if (cover instanceof TLRPC.TL_stickerSetNoCovered) {
-                textView.setText(LocaleController.getString(R.string.NewStickerPack));
+                textView.setText(LocaleController.getString(cover == newEmojiPack ? R.string.NewEmojiPack : R.string.NewStickerPack));
                 imageView.setImageResource(R.drawable.msg_addbot);
                 return;
             }
-            textView.setText(cover.set.title);
+            textView.setText(cover.set.emojis ? LocaleController.formatString(R.string.EmojiPackInList, cover.set.title) : cover.set.title);
+            if (cover.cover == null && cover instanceof TLRPC.TL_stickerSetFullCovered && !((TLRPC.TL_stickerSetFullCovered) cover).documents.isEmpty()) {
+                cover.cover = ((TLRPC.TL_stickerSetFullCovered) cover).documents.get(0);
+            }
             if (cover.cover != null) {
                 TLRPC.PhotoSize thumb = FileLoader.getClosestPhotoSizeWithSize(cover.cover.thumbs, 90);
                 SvgHelper.SvgDrawable svgThumb = DocumentObject.getSvgThumb(cover.cover, Theme.key_windowBackgroundGray, 1.0f, 1f, resourcesProvider);

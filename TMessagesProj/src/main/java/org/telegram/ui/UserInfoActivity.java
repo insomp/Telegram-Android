@@ -402,7 +402,9 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
             if (hadLocation) {
                 items.add(SettingsActivity.SettingCell.Factory.of(BUTTON_LOCATION, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.filled_location, getString(R.string.EditProfileLocation)));
             }
-            if (bots != null && !bots.isEmpty()) {
+            if (!org.telegram.messenger.SparkNetwork.EXTRAS) {
+                // there are no bots that could answer for somebody
+            } else if (bots != null && !bots.isEmpty()) {
                 final StringBuilder value = new StringBuilder();
                 for (final TL_account.TL_connectedBot bot : bots) {
                     final TLRPC.User botUser = MessagesController.getInstance(currentAccount).getUser(bot.bot_id);
@@ -415,7 +417,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
             } else {
                 items.add(SettingsActivity.SettingCell.Factory.of(BUTTON_AI, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.premium_ai_editor, applyNewSpan(getString(R.string.EditProfileChatAutomation))));
             }
-            items.add(UItem.asShadow(-3, getString(R.string.EditProfileChatAutomationInfo)));
+            items.add(UItem.asShadow(-3, org.telegram.messenger.SparkNetwork.EXTRAS ? getString(R.string.EditProfileChatAutomationInfo) : null));
         } else {
             birthdayRow = channelRow = -1;
             items.add(UItem.asShadow(null));
@@ -432,7 +434,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
             for (int i = 0; i < accountNumbers.size(); ++i) {
                 items.add(SettingsActivity.AccountCell.Factory.of(i, accountNumbers.get(i)));
             }
-            if (!UserConfig.hasPremiumOnAccounts()) {
+            if (UserConfig.MAX_ACCOUNT_DEFAULT_COUNT < UserConfig.MAX_ACCOUNT_COUNT && !UserConfig.hasPremiumOnAccounts()) {
                 final int moreAccounts = Math.max(0, UserConfig.getMaxAccountCount() - UserConfig.getActivatedAccountsCount());
                 items.add(UItem.asShadow(
                     TextUtils.concat(

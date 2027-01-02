@@ -168,6 +168,9 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
         }
 
         getMessagesController().getBoostsController().getBoostsStats(-chatId, boostsStatus -> {
+            if (org.telegram.messenger.SparkNetwork.CUSTOM_EMOJI && boostsStatus != null) {
+                boostsStatus.level = 10_000; // nothing needs boosts here
+            }
             this.boostsStatus = boostsStatus;
             boolean hasChanges = !selectedEmojisMap.keySet().equals(initialSelectedEmojis.keySet());
             if (hasChanges) {

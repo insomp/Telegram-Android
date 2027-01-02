@@ -354,7 +354,7 @@ public class ReactionsDoubleTapManageActivity extends BaseFragment implements No
         rowCount = 0;
         previewRow = rowCount++;
         infoRow = rowCount++;
-        if (UserConfig.getInstance(currentAccount).isPremium()) {
+        if (UserConfig.getInstance(currentAccount).canUseEmoji()) {
             reactionsStartRow = -1;
             premiumReactionRow = rowCount++;
         } else {

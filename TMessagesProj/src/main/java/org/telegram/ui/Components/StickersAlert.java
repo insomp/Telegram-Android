@@ -194,7 +194,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
     private ContentPreviewViewer.ContentPreviewViewerDelegate previewDelegate = new ContentPreviewViewer.ContentPreviewViewerDelegate() {
         @Override
         public boolean can() {
-            return stickerSet == null || stickerSet.set == null || !stickerSet.set.emojis;
+            return stickerSet == null || stickerSet.set == null || !stickerSet.set.emojis || stickerSet.set.creator;
         }
 
         @Override
@@ -274,7 +274,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
 
         @Override
         public boolean needSend(int contentType) {
-            return delegate != null;
+            return delegate != null && !isEmoji();
         }
 
         @Override

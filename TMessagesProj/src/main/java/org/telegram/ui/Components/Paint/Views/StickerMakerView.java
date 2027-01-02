@@ -1344,6 +1344,35 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
         }
     }
 
+    private static final int EMOJI_SIDE = 100;
+    private boolean emojiPack;
+
+    /**
+     * The same as {@link #uploadStickerFile} for a pack of emoji: a new one with a name, or one that is there. A picture
+     * becomes as small as it is shown; one that moves stays as it is, it is not large.
+     */
+    public void uploadEmojiFile(String path, VideoEditedInfo videoEditedInfo, String emoji, CharSequence packName, TLRPC.StickerSet set, String thumbPath, Utilities.Callback<Boolean> whenDone) {
+        emojiPack = true;
+        String file = path;
+        if (videoEditedInfo == null) {
+            final File small = StoryEntry.makeCacheFile(UserConfig.selectedAccount, "webp");
+            final Bitmap bitmap = BitmapFactory.decodeFile(path);
+            if (bitmap != null) {
+                // in two steps, or the edges would be rough
+                final Bitmap half = Bitmap.createScaledBitmap(bitmap, EMOJI_SIDE * 2, EMOJI_SIDE * 2, true);
+                final Bitmap scaled = Bitmap.createScaledBitmap(half, EMOJI_SIDE, EMOJI_SIDE, true);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(small)) {
+                    if (scaled.compress(Bitmap.CompressFormat.WEBP, 100, out)) {
+                        file = small.getAbsolutePath();
+                    }
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+            }
+        }
+        uploadStickerFile(file, videoEditedInfo, emoji, packName, false, 0, set, null, null, thumbPath, whenDone, null);
+    }
+
     public void uploadStickerFile(String path, VideoEditedInfo videoEditedInfo, String emoji, CharSequence stickerPackName, boolean addToFavorite, long dialogId, TLRPC.StickerSet stickerSet, TLRPC.Document replacedSticker, TLRPC.Document uploadedSticker, String thumbPath, Utilities.Callback<Boolean> whenDone, Utilities.Callback2<String, TLRPC.InputDocument> customStickerHandler) {
         AndroidUtilities.runOnUIThread(() -> {
             final boolean newStickerUploader = !(whenDone != null && stickerUploader != null && stickerUploader.uploaded);
@@ -1365,6 +1394,8 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
             stickerUploader.thumbPath = thumbPath;
             stickerUploader.whenDone = whenDone;
             stickerUploader.customHandler = customStickerHandler;
+            stickerUploader.emojiPack = emojiPack;
+            emojiPack = false;
             stickerUploader.setupFiles();
             if (!newStickerUploader) {
                 afterUploadingMedia();
@@ -1525,6 +1556,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
             req.user_id = new TLRPC.TL_inputUserSelf();
             req.title = stickerUploader.stickerPackName.toString();
             req.short_name = "";
+            req.emojis = stickerUploader.emojiPack;
             req.stickers.add(stickerUploader.tlInputStickerSetItem);
             ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                 boolean success = false;
@@ -1626,6 +1658,7 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
         public Utilities.Callback2<String, TLRPC.InputDocument> customHandler;
         public Utilities.Callback<Boolean> whenDone;
         public boolean uploaded;
+        public boolean emojiPack;
 
         public ArrayList<File> finalFiles = new ArrayList<File>();
         public ArrayList<File> files = new ArrayList<File>();

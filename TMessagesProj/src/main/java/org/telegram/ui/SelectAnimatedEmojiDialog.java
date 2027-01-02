@@ -974,7 +974,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                     } catch (Exception ignored) {}
                     ImageViewEmoji imageViewEmoji = (ImageViewEmoji) view;
-                    if (!imageViewEmoji.isDefaultReaction && !UserConfig.getInstance(currentAccount).isPremium()) {
+                    if (!imageViewEmoji.isDefaultReaction && !UserConfig.getInstance(currentAccount).canUseEmoji()) {
                         TLRPC.Document document = imageViewEmoji.span.document;
                         if (document == null) {
                             document = AnimatedEmojiDrawable.findDocument(currentAccount, imageViewEmoji.span.documentId);
@@ -3897,7 +3897,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                 if (type == TYPE_EFFECTS) {
 
                 } else if (allRecentReactionsIsDefault) {
-                    if (UserConfig.getInstance(currentAccount).isPremium()) {
+                    if (UserConfig.getInstance(currentAccount).canUseEmoji()) {
                         popularSectionRow = totalCount++;
                         rowHashCodes.add(5L);
                     }

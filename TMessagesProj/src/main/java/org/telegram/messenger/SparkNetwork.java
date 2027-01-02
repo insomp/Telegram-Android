@@ -37,8 +37,11 @@ public final class SparkNetwork {
      * of stories and reactions. What Telegram sells of it is for everybody here.
      */
     public static final boolean PERSONAL = true;
-    /** Emoji that are pictures of their own: in messages, as a reaction, next to a name, or as a pattern behind it. */
-    public static final boolean CUSTOM_EMOJI = false;
+    /**
+     * Emoji that are pictures of their own: in messages, as a reaction, next to a name, or as a pattern behind it. They
+     * are for everybody here, see {@link UserConfig#canUseEmoji}.
+     */
+    public static final boolean CUSTOM_EMOJI = true;
     /**
      * What Telegram has for stories only with Premium and this server for everybody: how long they are shown, links on
      * them, and several stories from one long video.

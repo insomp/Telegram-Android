@@ -124,7 +124,7 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
 
         @Override
         public boolean needSend(int contentType) {
-            return fragment instanceof ChatActivity && ((ChatActivity) fragment).canSendMessage() && (UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || ((ChatActivity) fragment).getCurrentUser() != null && UserObject.isUserSelf(((ChatActivity) fragment).getCurrentUser()));
+            return fragment instanceof ChatActivity && ((ChatActivity) fragment).canSendMessage() && (UserConfig.getInstance(UserConfig.selectedAccount).canUseEmoji() || ((ChatActivity) fragment).getCurrentUser() != null && UserObject.isUserSelf(((ChatActivity) fragment).getCurrentUser()));
         }
 
         @Override
@@ -138,7 +138,7 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
 
         @Override
         public boolean needCopy(TLRPC.Document document) {
-            return UserConfig.getInstance(UserConfig.selectedAccount).isPremium() && MessageObject.isAnimatedEmoji(document);
+            return UserConfig.getInstance(UserConfig.selectedAccount).canUseEmoji() && MessageObject.isAnimatedEmoji(document);
         }
 
         @Override
@@ -152,7 +152,7 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
 
         @Override
         public Boolean canSetAsStatus(TLRPC.Document document) {
-            if (!UserConfig.getInstance(UserConfig.selectedAccount).isPremium() || !MessageObject.isAnimatedEmoji(document)) {
+            if (!UserConfig.getInstance(UserConfig.selectedAccount).canUseEmoji() || !MessageObject.isAnimatedEmoji(document)) {
                 return null;
             }
             TLRPC.User user = UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser();
@@ -968,6 +968,20 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
         if (id == NotificationCenter.stickersDidLoad) {
             updateInstallment();
         }
+    }
+
+    /** Opens the pack of an emoji, if it is known. */
+    public static void openFor(BaseFragment fragment, Theme.ResourcesProvider resourcesProvider, Long documentId) {
+        if (fragment == null || fragment.getParentActivity() == null || documentId == null) {
+            return;
+        }
+        final TLRPC.InputStickerSet set = MessageObject.getInputStickerSet(AnimatedEmojiDrawable.findDocument(fragment.getCurrentAccount(), documentId));
+        if (set == null || set instanceof TLRPC.TL_inputStickerSetEmpty) {
+            return;
+        }
+        final ArrayList<TLRPC.InputStickerSet> sets = new ArrayList<>(1);
+        sets.add(set);
+        fragment.showDialog(new EmojiPacksAlert(fragment, fragment.getParentActivity(), resourcesProvider, sets));
     }
 
     private long premiumButtonClicked;

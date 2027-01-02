@@ -25,8 +25,9 @@ import java.util.Arrays;
 public class UserConfig extends BaseController {
 
     public static int selectedAccount;
-    public final static int MAX_ACCOUNT_DEFAULT_COUNT = 3;
-    public final static int MAX_ACCOUNT_COUNT = 4;
+    /** The same for everybody. MAX_ACCOUNT_COUNT in jni/tgnet/Defines.h is one more. */
+    public final static int MAX_ACCOUNT_COUNT = 10;
+    public final static int MAX_ACCOUNT_DEFAULT_COUNT = MAX_ACCOUNT_COUNT;
 
     private final Object sync = new Object();
     private volatile boolean configLoaded;
@@ -122,8 +123,13 @@ public class UserConfig extends BaseController {
         return false;
     }
 
+    /** Whether a place for an account is used. The others do not connect to the server and have no threads. */
+    public static boolean isUsed(int account) {
+        return account == 0 || getInstance(account).isClientActivated();
+    }
+
     public static int getMaxAccountCount() {
-        return hasPremiumOnAccounts() ? 5 : 3;
+        return MAX_ACCOUNT_COUNT;
     }
 
     public int getNewMessageId() {
@@ -578,6 +584,11 @@ public class UserConfig extends BaseController {
             return false;
         }
         return user.premium;
+    }
+
+    /** Whether custom emoji can be sent, used as a reaction and put next to the own name. */
+    public boolean canUseEmoji() {
+        return SparkNetwork.CUSTOM_EMOJI || isPremium();
     }
 
     public Long getEmojiStatus() {

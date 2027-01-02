@@ -45,7 +45,7 @@ public class LocationSharingService extends Service implements NotificationCente
             handler.postDelayed(runnable, 1000);
             Utilities.stageQueue.postRunnable(() -> {
                 for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                    LocationController.getInstance(a).update();
+                    if (UserConfig.isUsed(a)) LocationController.getInstance(a).update();
                 }
             });
         };

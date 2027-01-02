@@ -470,7 +470,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             nameLockTop = dp(21);
             drawSpam = isSpamMarked(user);
             drawCheck = !drawSpam && user.verified;
-            drawPremium = !drawSpam && !savedMessages && MessagesController.getInstance(currentAccount).isPremiumUser(user);
+            drawPremium = !drawSpam && !savedMessages && MessagesController.getInstance(currentAccount).hasBadge(user);
             updateStatus(drawCheck, user, null, false);
             if (drawSpam) {
                 Theme.dialogs_spamDrawable.checkText();

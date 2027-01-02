@@ -770,6 +770,11 @@ public class MessagesController extends BaseController implements NotificationCe
         return currentUser != null && currentUser.premium && !isSupportUser(currentUser);
     }
 
+    /** Whether there is something next to the name of a person: an emoji, or the star of Premium. */
+    public boolean hasBadge(TLRPC.User user) {
+        return isPremiumUser(user) || SparkNetwork.CUSTOM_EMOJI && !isSupportUser(user) && UserObject.getEmojiStatusDocumentId(user) != null;
+    }
+
     public boolean didPressTranscribeButtonEnough() {
         return transcribeButtonPressed >= 2;
     }

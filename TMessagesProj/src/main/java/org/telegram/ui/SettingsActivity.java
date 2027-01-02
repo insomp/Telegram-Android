@@ -87,6 +87,12 @@ import org.telegram.ui.Wallet.GramWallet;
 import org.telegram.ui.Wallet.WalletActivity;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.SparkNetwork;
+import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
+import org.telegram.ui.Components.AnimatedEmojiSpan;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
@@ -180,7 +186,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     private FrameLayout cameraButton;
     private FrameLayout cameraBackground;
     private ImageView cameraImageView;
-    private TextView titleView;
+    private AnimatedEmojiSpan.TextViewEmojis titleView;
+    private ActionBarMenuSubItem statusItem;
+    private SelectAnimatedEmojiDialog.SelectAnimatedEmojiDialogWindow statusPopup;
     private TextView subtitleView;
     private TextView versionView;
     public boolean hasMainTabs;
@@ -277,6 +285,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     }
                 } else if (id == 2) {
                     presentSettingFragment(new LogoutActivity());
+                } else if (id == 3) {
+                    showStatusSelect();
                 }
             }
         });
@@ -309,6 +319,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         otherItem = menu.addItem(1, R.drawable.ic_ab_other);
         otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
+        if (SparkNetwork.CUSTOM_EMOJI) {
+            statusItem = otherItem.addSubItem(3, R.drawable.msg_smile_status, getString(R.string.SetEmojiStatus));
+        }
         otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
 
         search = new ProfileActivity.SearchAdapter(this, context) {
@@ -440,8 +453,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         cameraButton.setPivotY(0);
         contentView.addView(cameraButton, contentView.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.TOP));
 
-        titleView = new TextView(context);
+        titleView = new AnimatedEmojiSpan.TextViewEmojis(context);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+        if (SparkNetwork.CUSTOM_EMOJI) {
+            titleView.setCacheType(AnimatedEmojiDrawable.CACHE_TYPE_EMOJI_STATUS);
+            titleView.setOnClickListener(v -> showStatusSelect());
+        }
         titleView.setTypeface(AndroidUtilities.bold());
         titleView.setGravity(Gravity.CENTER);
         titleView.setSingleLine();
@@ -516,6 +533,59 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
     }
 
+    /** The emoji next to the own name. */
+    private void showStatusSelect() {
+        if (statusPopup != null || contentView == null || getParentActivity() == null) {
+            return;
+        }
+        final TLRPC.User user = getUserConfig().getCurrentUser();
+        final int width = (int) Math.min(dp(340 - 16), AndroidUtilities.displaySize.x * .95f);
+        final int x = Math.max(0, (contentView.getWidth() - width) / 2);
+        int y = simpleActionBar.getBottom();
+        if (titleView.isAttachedToWindow()) {
+            final int[] title = new int[2], content = new int[2];
+            titleView.getLocationInWindow(title);
+            contentView.getLocationInWindow(content);
+            y = Math.max(y, title[1] - content[1] + titleView.getHeight());
+        }
+        final SelectAnimatedEmojiDialog layout = new SelectAnimatedEmojiDialog(this, getContext(), true, width / 2, SelectAnimatedEmojiDialog.TYPE_EMOJI_STATUS, getResourceProvider()) {
+            @Override
+            protected void onEmojiSelected(View emojiView, Long documentId, TLRPC.Document document, TL_stars.TL_starGiftUnique gift, Integer until) {
+                final TLRPC.EmojiStatus status;
+                if (documentId == null) {
+                    status = new TLRPC.TL_emojiStatusEmpty();
+                } else {
+                    final TLRPC.TL_emojiStatus s = new TLRPC.TL_emojiStatus();
+                    s.document_id = documentId;
+                    if (until != null) {
+                        s.flags |= 1;
+                        s.until = until;
+                    }
+                    status = s;
+                }
+                getMessagesController().updateEmojiStatus(status, null);
+                setInfo();
+                if (statusPopup != null) {
+                    statusPopup.dismiss();
+                }
+            }
+        };
+        if (user != null && DialogObject.getEmojiStatusUntil(user.emoji_status) > 0) {
+            layout.setExpireDateHint(DialogObject.getEmojiStatusUntil(user.emoji_status));
+        }
+        layout.setSelected(UserObject.getEmojiStatusDocumentId(user));
+        layout.setSaveState(3);
+        statusPopup = new SelectAnimatedEmojiDialog.SelectAnimatedEmojiDialogWindow(layout, LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT) {
+            @Override
+            public void dismiss() {
+                super.dismiss();
+                statusPopup = null;
+            }
+        };
+        statusPopup.showAsDropDown(contentView, x, y - contentView.getHeight(), Gravity.TOP | Gravity.LEFT);
+        statusPopup.dimBehind();
+    }
+
     public void setInfo() {
         setInfo(getUserConfig().getCurrentUser());
     }
@@ -526,7 +596,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         avatarDrawable.setInfo(user);
         avatarView.setForUserOrChat(user, avatarDrawable);
-        titleView.setText(UserObject.getUserName(user));
+        final Long status = SparkNetwork.CUSTOM_EMOJI ? UserObject.getEmojiStatusDocumentId(user) : null;
+        final SpannableStringBuilder name = new SpannableStringBuilder(UserObject.getUserName(user));
+        if (status != null) {
+            name.append(" e");
+            name.setSpan(new AnimatedEmojiSpan(status, titleView.getPaint().getFontMetricsInt()), name.length() - 1, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        titleView.setEmojiColor(getThemedColor(Theme.key_profile_verifiedBackground));
+        titleView.setText(name);
+        if (statusItem != null) {
+            statusItem.setText(getString(status == null ? R.string.SetEmojiStatus : R.string.ChangeEmojiStatus));
+        }
         final StringBuilder sb = new StringBuilder();
         final String username = UserObject.getPublicUsername(user);
         if (username != null) {

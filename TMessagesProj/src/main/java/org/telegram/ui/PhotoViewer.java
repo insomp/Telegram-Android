@@ -8452,6 +8452,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                             public void stickerSetSelected(TLRPC.StickerSet stickerSet, String emoji) {
                                 stickerEmptySent = true;
                                 generateThumb();
+                                if (stickerSet != null && stickerSet.emojis) {
+                                    stickerMakerView.uploadEmojiFile(fullStickerPath, finalVideoEditedInfo, emoji, null, stickerSet, photoEntry.thumbPath, null);
+                                    return;
+                                }
                                 stickerMakerView.uploadStickerFile(fullStickerPath, finalVideoEditedInfo, emoji, null, false, 0, stickerSet, replacedSticker, getOriginalSticker(), photoEntry.thumbPath, null, null);
                             }
 
@@ -8460,6 +8464,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                 stickerEmptySent = true;
                                 generateThumb();
                                 stickerMakerView.uploadStickerFile(fullStickerPath, finalVideoEditedInfo, emoji, name, false, 0, null, null, getOriginalSticker(), photoEntry.thumbPath, whenDone, null);
+                            }
+
+                            @Override
+                            public void newEmojiPackSelected(CharSequence name, String emoji, Utilities.Callback<Boolean> whenDone) {
+                                stickerEmptySent = true;
+                                generateThumb();
+                                stickerMakerView.uploadEmojiFile(fullStickerPath, finalVideoEditedInfo, emoji, name, null, photoEntry.thumbPath, whenDone);
                             }
 
                             @Override

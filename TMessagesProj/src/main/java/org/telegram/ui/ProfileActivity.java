@@ -7467,7 +7467,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 getMessagesController().updateEmojiStatus(currentChat == null ? 0 : -currentChat.id, emojiStatus, gift);
                 if (emojiStatusDrawable != null) {
                     if (documentId == null && currentChat == null) {
-                        emojiStatusDrawable.set(getPremiumCrossfadeDrawable(), true);
+                        emojiStatusDrawable.set(SparkNetwork.CUSTOM_EMOJI ? null : getPremiumCrossfadeDrawable(), true);
                     } else if (documentId != null) {
                         emojiStatusDrawable.set(documentId, true);
                     } else {
@@ -12490,12 +12490,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (rightIconIsStatus || rightIconIsPremium) {
                     nameTextView.setRightDrawableOutside(true);
                 }
-                if (user.self && getMessagesController().isPremiumUser(user)) {
+                if (user.self && getMessagesController().hasBadge(user)) {
                     nameTextView.setRightDrawableOnClick(v -> {
                         showStatusSelect();
                     });
                 }
-                if (!user.self && getMessagesController().isPremiumUser(user)) {
+                if (!user.self && SparkNetwork.CUSTOM_EMOJI) {
+                    nameTextView.setRightDrawableOnClick(!getMessagesController().hasBadge(user) ? null : v -> EmojiPacksAlert.openFor(ProfileActivity.this, resourcesProvider, UserObject.getEmojiStatusDocumentId(user)));
+                } else if (!user.self && getMessagesController().isPremiumUser(user)) {
                     final SimpleTextView textView = nameTextView;
                     nameTextView.setRightDrawableOnClick(v -> {
                         if (emojiStatus instanceof TLRPC.TL_emojiStatusCollectible) {

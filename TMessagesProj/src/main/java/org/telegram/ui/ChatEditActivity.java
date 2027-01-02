@@ -1228,7 +1228,10 @@ public class ChatEditActivity extends BaseFragment implements ImageUpdater.Image
             reactionsCell = new TextCell(context);
             ThemeBind.selectorBackground(reactionsCell, Theme.getSelectorDrawable(false), null, ThemeBind.of(Theme.key_listSelector));
             reactionsCell.setOnClickListener(v -> {
-                // The same screen for groups and channels: the other one is for custom emoji.
+                if (SparkNetwork.CUSTOM_EMOJI && ChatObject.isChannelAndNotMegaGroup(currentChat)) {
+                    presentFragment(new org.telegram.ui.Components.Reactions.ChatCustomReactionsEditActivity(chatId, info));
+                    return;
+                }
                 Bundle args = new Bundle();
                 args.putLong(ChatReactionsEditActivity.KEY_CHAT_ID, chatId);
                 ChatReactionsEditActivity reactionsEditActivity = new ChatReactionsEditActivity(args);

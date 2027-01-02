@@ -2117,10 +2117,12 @@
     <string name="EditStickers">Edit Stickers</string>
     <string name="DeleteSticker">Delete Sticker</string>
     <string name="NewStickerPack">New Sticker Pack</string>
+    <string name="NewEmojiPack">New Emoji Pack</string>
+    <string name="EmojiPackInList">%1$s (emoji)</string>
     <string name="EditStickerPack">Edit Sticker Pack</string>
     <string name="AddMasks">Add Masks</string>
     <string name="AddToStickers">Add to Stickers</string>
-    <string name="AddToStickerPack">Add to Sticker Pack</string>
+    <string name="AddToStickerPack">Add to Sticker or Emoji Pack</string>
     <string name="AddToFavorites">Add to Favorites</string>
     <string name="AddedToFavorites">Sticker was added to Favorites</string>
     <string name="RemovedFromFavorites">Sticker was removed from Favorites</string>

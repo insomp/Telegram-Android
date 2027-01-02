@@ -724,9 +724,17 @@ public class ConnectionsManager extends BaseController {
         return org.telegram.messenger.AppGlobalConfig.mtprotoEngineAtStart(account);
     }
 
+    // Places for accounts that are not used are not started; they get all of this when they are.
+    private static boolean isStarted(int account) {
+        return Instance[account] != null || UserConfig.isUsed(account);
+    }
+
     public static void setLangCode(String langCode) {
         langCode = langCode.replace('_', '-').toLowerCase();
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (!isStarted(a)) {
+                continue;
+            }
             native_setLangCode(a, langCode);
         }
     }
@@ -744,6 +752,9 @@ public class ConnectionsManager extends BaseController {
             pushString = SharedConfig.pushStringStatus = "__" + tag + "_GENERATING_SINCE_" + getInstance(0).getCurrentTime() + "__";
         }
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (!isStarted(a)) {
+                continue;
+            }
             native_setRegId(a, pushString);
         }
     }
@@ -751,6 +762,9 @@ public class ConnectionsManager extends BaseController {
     public static void setSystemLangCode(String langCode) {
         langCode = langCode.replace('_', '-').toLowerCase();
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (!isStarted(a)) {
+                continue;
+            }
             native_setSystemLangCode(a, langCode);
         }
     }
@@ -991,6 +1005,9 @@ public class ConnectionsManager extends BaseController {
         }
 
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (!isStarted(a)) {
+                continue;
+            }
             if (enabled && settings != null && settings.isValid()) {
                 native_setProxySettings(a, address, port, username, password, secret);
             } else {
