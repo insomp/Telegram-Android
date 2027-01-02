@@ -3191,6 +3191,8 @@ public class MediaDataController extends BaseController {
         return acc;
     }
 
+    private final boolean[] comparedSets = new boolean[8]; // on the stage queue
+
     private void processLoadedStickers(int type, ArrayList<TLRPC.TL_messages_stickerSet> res, boolean cache, int date, long hash) {
         processLoadedStickers(type, res, cache, date, hash, null);
     }
@@ -3206,7 +3208,12 @@ public class MediaDataController extends BaseController {
         });
         Utilities.stageQueue.postRunnable(() -> {
             // A missing pack on the server must not trigger a one-second retry loop.
-            if (cache && (res == null || BuildVars.DEBUG_PRIVATE_VERSION || Math.abs(System.currentTimeMillis() / 1000 - date) >= 60 * 60)) {
+            // Once after each start of the app the saved sets are compared with those of the server, which may have changed its own.
+            final boolean compare = cache && (type == TYPE_IMAGE || type == TYPE_EMOJIPACKS) && !comparedSets[type];
+            if (compare) {
+                comparedSets[type] = true;
+            }
+            if (cache && (res == null || compare || BuildVars.DEBUG_PRIVATE_VERSION || Math.abs(System.currentTimeMillis() / 1000 - date) >= 60 * 60)) {
                 AndroidUtilities.runOnUIThread(() -> {
                     if (res != null && hash != 0) {
                         loadHash[type] = hash;
@@ -9885,9 +9892,9 @@ public class MediaDataController extends BaseController {
                     AndroidUtilities.runOnUIThread(() -> {
                         getNotificationCenter().postNotificationName(NotificationCenter.recentEmojiStatusesUpdate);
                     });
-                } else {
-                    fetchEmojiStatuses(type, false);
                 }
+                // Also with a saved list, which would stay for good otherwise. With its hash the server says at once if it is still right.
+                fetchEmojiStatuses(type, false);
             });
         } else {
             TLObject req;
@@ -9916,6 +9923,8 @@ public class MediaDataController extends BaseController {
                     AndroidUtilities.runOnUIThread(() -> {
                         getNotificationCenter().postNotificationName(NotificationCenter.recentEmojiStatusesUpdate);
                     });
+                } else {
+                    emojiStatusesFetching[type] = false; // no connection; the next time it is asked again
                 }
             });
         }
