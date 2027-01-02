@@ -30972,7 +30972,7 @@ public class ChatActivity extends BaseFragment implements
                 addToContactsButton.setTag(1);
                 addToContactsButton.setVisibility(View.VISIBLE);
             } else {
-                if (!user.contact && !UserObject.isService(user.id) && !user.self && !show && addContactItem != null) {
+                if (!user.contact && !MessagesController.isSupportUser(user) && !user.self && !show && addContactItem != null) {
                     createTopPanel();
                     if (topChatPanelView == null) {
                         return;

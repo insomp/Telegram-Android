@@ -11845,7 +11845,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     divider = true;
                 }
 
-                if (!myProfile && showAddToContacts && user != null && !user.contact && !user.bot && !UserObject.isService(user.id)) {
+                if (!myProfile && showAddToContacts && user != null && !user.contact && !user.bot && !MessagesController.isSupportUser(user)) {
                     addToContactsRow = rowCount++;
                     divider = true;
                 }
