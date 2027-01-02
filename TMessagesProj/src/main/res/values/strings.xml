@@ -2489,7 +2489,7 @@
     <string name="LanguageUnsupportedError">There is no such language.</string>
     <string name="LanguageSame">You are already using this language pack (**%1$s**). You can change your language at any time in Settings.</string>
     <string name="LanguageUnknownCustomAlert">Unfortunately, this custom language pack (**%1$s**) doesn\'t contain data for Sidelane Android.</string>
-    <string name="AskAQuestionInfo">Please note that Sidelane Support is done by volunteers. We try to respond as quickly as possible, but it may take a while.\n\nPlease take a look at the <![CDATA[<a href=\"https://chat.example.org/\">Sidelane FAQ</a>]]>: it has answers to most questions and important tips for <![CDATA[<a href=\"https://chat.example.org/\">troubleshooting</a>]]>.</string>
+    <string name="AskAQuestionInfo">Somebody from the Sidelane team answers you in a chat, so it can take a while.\n\nNever write a password, a sign-in code or the keys of your wallet there. Support does not need them and never asks for them.</string>
     <string name="AskButton">Ask a volunteer</string>
     <string name="TelegramFAQ">Sidelane FAQ</string>
     <string name="TelegramFaq">Sidelane FAQ</string>
