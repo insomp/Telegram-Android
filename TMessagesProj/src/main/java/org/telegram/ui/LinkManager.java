@@ -1258,7 +1258,7 @@ public class LinkManager {
             return true;
         }
         if ("faq".equalsIgnoreCase(first)) {
-            Browser.openUrl(activity, LocaleController.getString(R.string.TelegramFaqUrl));
+            Browser.openUrl(activity, MessagesController.getInstance(UserConfig.selectedAccount).config.faqUrl.get());
             return true;
         }
         if ("features".equalsIgnoreCase(first)) {
@@ -1266,7 +1266,7 @@ public class LinkManager {
             return true;
         }
         if ("privacy-policy".equalsIgnoreCase(first)) {
-            Browser.openUrl(activity, LocaleController.getString(R.string.PrivacyPolicyUrl));
+            Browser.openUrl(activity, MessagesController.getInstance(UserConfig.selectedAccount).config.privacyUrl.get());
             return true;
         }
 

@@ -49,6 +49,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.SparkNetwork;
+import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
@@ -342,6 +343,10 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                 presentFragment(webSessionsActivityPreload);
             } else if (position == deleteAccountRow) {
                 if (getParentActivity() == null) {
+                    return;
+                }
+                if (!SparkNetwork.EXTRAS) {
+                    askDeleteAccount();
                     return;
                 }
                 int ttl = getContactsController().getDeleteAccountTTL();
@@ -718,6 +723,41 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         }
     }
 
+    private void askDeleteAccount() {
+        AlertDialog dialog = new AlertDialog.Builder(getParentActivity())
+            .setTitle(getString(R.string.DeleteAccountNow))
+            .setMessage(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.DeleteAccountNowText, UserObject.getPublicUsername(getUserConfig().getCurrentUser()))))
+            .setPositiveButton(getString(R.string.Delete), (d, which) -> deleteAccount(null, null))
+            .setNegativeButton(getString(R.string.Cancel), null)
+            .create();
+        showDialog(dialog);
+        dialog.redPositive();
+    }
+
+    /** Without the password first: the server says if it wants one. */
+    private void deleteAccount(TLRPC.InputCheckPasswordSRP password, TwoStepVerificationActivity passwordFragment) {
+        TL_account.deleteAccountNow req = new TL_account.deleteAccountNow();
+        req.reason = "Manual";
+        req.password = password;
+        getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (error == null && response instanceof TLRPC.TL_boolTrue) {
+                getMessagesController().performLogout(0);
+                return;
+            }
+            if (passwordFragment != null) {
+                passwordFragment.needHideProgress();
+                passwordFragment.finishFragment();
+            }
+            if (error != null && password == null && "PASSWORD_HASH_INVALID".equals(error.text)) {
+                TwoStepVerificationActivity fragment = new TwoStepVerificationActivity();
+                fragment.setDelegate(0, srp -> deleteAccount(srp, fragment));
+                presentFragment(fragment);
+            } else {
+                AlertsCreator.showSimpleAlert(this, getString(R.string.AppName), getString(R.string.ErrorOccurred) + (error == null ? "" : "\n" + error.text));
+            }
+        }), ConnectionsManager.RequestFlagFailOnServerErrors);
+    }
+
     private void updateRows() {
         updateRows(true);
     }
@@ -784,7 +824,10 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
             deleteAccountRow = rowCount++;
             deleteAccountDetailRow = rowCount++;
         } else {
-            advancedSectionRow = deleteAccountRow = deleteAccountDetailRow = -1;
+            // Here it is deleted at once; the server does not do that by itself after a time.
+            advancedSectionRow = -1;
+            deleteAccountRow = rowCount++;
+            deleteAccountDetailRow = rowCount++;
         }
         botsSectionRow = SparkNetwork.PRIVACY_EXTRAS ? rowCount++ : -1;
         if (SparkNetwork.PRIVACY_EXTRAS && getUserConfig().hasSecureData) {
@@ -1058,7 +1101,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     position == phoneNumberRow && !getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_PHONE) ||
                     position == voicesRow && !getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_VOICE_MESSAGES) ||
                     position == noncontactsRow ||
-                    position == deleteAccountRow && !getContactsController().getLoadingDeleteInfo() ||
+                    position == deleteAccountRow && (!SparkNetwork.EXTRAS || !getContactsController().getLoadingDeleteInfo()) ||
                     position == newChatsRow && !getContactsController().getLoadingGlobalSettings() ||
                     position == emailLoginRow || position == paymentsClearRow || position == secretMapRow ||
                     position == contactsSyncRow || position == passportRow || position == contactsDeleteRow ||
@@ -1207,6 +1250,9 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         textCell.setTextAndValue(getMessagesController().config.newNoncontactPeersRequirePremiumWithoutOwnpremium.get() && !getMessagesController().config.starsPaidMessagesAvailable.get() ? getString(R.string.PrivacyMessages) : addPremiumStar(getString(R.string.PrivacyMessages)), value, musicRow != -1);
                     } else if (position == passportRow) {
                         textCell.setText(getString("TelegramPassport", R.string.TelegramPassport), true);
+                    } else if (position == deleteAccountRow && !SparkNetwork.EXTRAS) {
+                        textCell.setTextColor(Theme.getColor(Theme.key_text_RedRegular));
+                        textCell.setText(getString(R.string.DeleteAccountNow), false);
                     } else if (position == deleteAccountRow) {
                         if (getContactsController().getLoadingDeleteInfo()) {
                             showLoading = true;
@@ -1259,7 +1305,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     TextInfoPrivacyCell privacyCell = (TextInfoPrivacyCell) holder.itemView;
                     boolean last = position == getItemCount() - 1;
                     if (position == deleteAccountDetailRow) {
-                        privacyCell.setText(getString("DeleteAccountHelp", R.string.DeleteAccountHelp));
+                        privacyCell.setText(getString(SparkNetwork.EXTRAS ? R.string.DeleteAccountHelp : R.string.DeleteAccountNowInfo));
                     } else if (position == groupsDetailRow) {
                         privacyCell.setText(getString("GroupsAndChannelsHelp", R.string.GroupsAndChannelsHelp));
                     } else if (position == sessionsDetailRow) {

@@ -153,7 +153,7 @@ public class RevenueSharingAdsInfoBottomSheet extends BottomSheetWithRecyclerLis
 
         CharSequence privateText = AndroidUtilities.replaceSingleTag(LocaleController.getString(R.string.AdsInfoCompactPrivateText), Theme.key_windowBackgroundWhiteBlueText4, 0, () -> {
             dismiss();
-            Browser.openUrl(getContext(), LocaleController.getString(R.string.PrivacyPolicyUrl));
+            Browser.openUrl(getContext(), MessagesController.getInstance(UserConfig.selectedAccount).config.privacyUrl.get());
         });
         linearLayout.addView(new FeatureCell(context, R.drawable.ads_info_lock, LocaleController.getString(R.string.AdsInfoCompactPrivateTitle), privateText),
             LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 24, 0, 0));

@@ -3693,6 +3693,9 @@
     <string name="NewChatsFromNonContacts">New chats from unknown users</string>
     <string name="ArchiveAndMute">Archive and Mute</string>
     <string name="ArchiveAndMuteInfo">Automatically archive and mute new chats, groups and channels from non-contacts.</string>
+    <string name="DeleteAccountNow">Delete Account Now</string>
+    <string name="DeleteAccountNowInfo">Your account, contacts, stories and your own copy of all chats are deleted at once. This cannot be undone.</string>
+    <string name="DeleteAccountNowText">Delete the account **@%1$s** for good?\n\nYou are signed out on all devices, and nobody can bring anything back. People you wrote to keep the messages they have. Your Spark Name stays yours, in your wallet.</string>
     <string name="DeleteMyAccount">Delete my account</string>
     <string name="DeleteAccountIfAwayFor2">Delete my account if away for</string>
     <string name="DeleteAccountIfAwayFor3">If away for</string>

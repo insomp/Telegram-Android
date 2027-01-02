@@ -370,6 +370,9 @@ public class AppGlobalConfig {
     public final ConfigString freezeAppealUrl = ConfigString.builder().name("freeze_appeal_url").storageKey("freezeAppealUrl").defaultValue(SparkNetwork.DOMAIN + "/spambot").ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
     /** Somebody answers questions to Support on this server. */
     public final ConfigBoolean supportOpen = ConfigBoolean.builder().name("support_open").storageKey("supportOpen").build(registry);
+    /** Where the answers to usual questions and the privacy policy are; empty if the server has none. */
+    public final ConfigString faqUrl = ConfigString.builder().name("faq_url").storageKey("faqUrl").defaultValue("").build(registry);
+    public final ConfigString privacyUrl = ConfigString.builder().name("privacy_url").storageKey("privacyUrl").defaultValue("").build(registry);
     public final ConfigBoolean premiumLocked = ConfigBoolean.builder().name("premium_purchase_blocked").storageKey("premiumLocked").build(registry);
     public final ConfigFloat animatedEmojisZoom = ConfigFloat.builder().name("emojies_animated_zoom").storageKey("animatedEmojisZoom").defaultValue(0.625f).build(registry);
 

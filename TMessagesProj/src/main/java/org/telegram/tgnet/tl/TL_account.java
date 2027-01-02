@@ -1066,6 +1066,27 @@ public class TL_account {
         }
     }
 
+    /** account.deleteAccount of newer layers, with the two-step password. */
+    public static class deleteAccountNow extends TLObject {
+        public static final int constructor = 0xa2c0cf74;
+
+        public String reason;
+        public TLRPC.InputCheckPasswordSRP password;
+
+        public TLObject deserializeResponse(InputSerializedData stream, int constructor, boolean exception) {
+            return TLRPC.Bool.TLdeserialize(stream, constructor, exception);
+        }
+
+        public void serializeToStream(OutputSerializedData stream) {
+            stream.writeInt32(constructor);
+            stream.writeInt32(password != null ? 1 : 0);
+            stream.writeString(reason);
+            if (password != null) {
+                password.serializeToStream(stream);
+            }
+        }
+    }
+
     public static class getAccountTTL extends TLObject {
         public static final int constructor = 0x8fc711d;
 
